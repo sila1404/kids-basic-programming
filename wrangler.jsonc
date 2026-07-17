@@ -1,0 +1,10 @@
+// Cloudflare Workers config — serves the static site in dist/ as static assets.
+// Deploy with: npm run deploy (runs the build first)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "silly-robots",
+  "compatibility_date": "2026-07-18",
+  "assets": {
+    "directory": "./dist"
+  }
+}

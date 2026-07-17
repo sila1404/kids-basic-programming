@@ -11,6 +11,9 @@ node_modules/
 # generated types
 .astro/
 
+# cloudflare / wrangler local state
+.wrangler/
+
 # editor / OS
 .DS_Store
 *.swp

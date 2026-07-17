@@ -36,6 +36,22 @@ npm run build     # build the static site into dist/
 npm run preview   # preview the production build locally
 ```
 
+## Deploying to Cloudflare
+
+The site deploys to Cloudflare as a Worker with static assets (config in `wrangler.jsonc`):
+
+```sh
+npx wrangler login   # first time only — opens the browser to authorize
+npm run deploy       # builds the site and uploads dist/
+```
+
+The first deploy prints your site's `*.workers.dev` URL. A custom domain can be added later
+in the Cloudflare dashboard under the worker's settings.
+
+> Note for this machine: if `npm install` ever fails while building `sharp`, run
+> `SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install` instead (the system-wide libvips confuses
+> sharp's installer).
+
 ## Tech notes
 
 - Built with [Astro](https://astro.build) — fully static output, no backend needed
