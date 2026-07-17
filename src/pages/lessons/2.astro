@@ -1,0 +1,93 @@
+---
+import Lesson from '../../layouts/Lesson.astro';
+import RobotMaze from '../../components/RobotMaze.astro';
+---
+
+<Lesson
+  n={2}
+  title="Writing a program"
+  goal="A program is written before it runs — and it can be checked and fixed."
+  accent="cyan"
+>
+  <section class="section">
+    <h2>Try it here: write your first program</h2>
+    <p>
+      Last time you shouted commands. This time, real programmer style: lay out your arrow cards
+      <em>first</em>, then press <strong>Run</strong> and watch the robot follow your whole plan. If it goes
+      wrong — don&rsquo;t grab the robot! Fix the cards.
+    </p>
+    <RobotMaze
+      id="maze-l2"
+      lesson={2}
+      mode="program"
+      rows={4}
+      cols={4}
+      start={{ r: 3, c: 0, dir: 0 }}
+      treasure={{ r: 0, c: 3 }}
+      walls={[[2, 1], [1, 2]]}
+      intro="Tap arrow cards to write a program, then press Run!"
+    />
+    <p class="after-note">
+      Watch the cards light up one by one while the robot walks — that&rsquo;s the computer reading your
+      <strong>program</strong>, one <strong>instruction</strong> at a time.
+    </p>
+  </section>
+
+  <section class="section--band band--cyan">
+    <div>
+      <h2>The floor games <span class="mono-label">30–40 min, no screens</span></h2>
+      <ol class="steps">
+        <li>
+          <span class="mono-label">warm-up · 5 min</span>
+          <h3>Recap the robot game</h3>
+          <p>&ldquo;Today we&rsquo;ll write our instructions down first, like real programmers.&rdquo;</p>
+        </li>
+        <li>
+          <span class="mono-label">show · 10 min</span>
+          <h3>Meet the arrow cards</h3>
+          <p>
+            Show ↑ (step forward), ← (turn left), → (turn right). Lay out ↑ ↑ → ↑ on the floor, then walk it
+            while pointing at each card.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">main game · 15 min</span>
+          <h3>Floor grid maze</h3>
+          <p>
+            Tape a 4×4 grid on the floor and place a toy treasure on one square. In pairs, kids lay out a card
+            program, then the robot-child executes it exactly. If it fails, they <strong>debug</strong> the
+            cards — not shout new directions.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">wrap-up · 5 min</span>
+          <h3>Spot the bug</h3>
+          <p>Hold up a broken program (one wrong arrow) for a simple maze and ask the group to find the bug.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section lesson-close">
+    <div class="callout">
+      <p class="mono-label">a note for the teacher — not a score!</p>
+      <h2>What success looks like in class</h2>
+      <p>Kids fixing the cards instead of grabbing the robot and pushing them.</p>
+    </div>
+    <details class="teacher">
+      <summary>Teacher notes</summary>
+      <div class="teacher__body">
+        <ul>
+          <li>The rule &ldquo;debug the cards, don&rsquo;t move the robot&rdquo; is the whole lesson — hold it gently but firmly.</li>
+          <li>Let the robot-child be extra silly when executing. It keeps failure fun.</li>
+          <li>Free printable arrow cards: CS Unplugged (csunplugged.org) and Code.org&rsquo;s unplugged lessons.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</Lesson>
+
+<style>
+  .after-note { margin-top: var(--space-md); color: var(--color-ink-2); }
+  .lesson-close { display: grid; gap: var(--space-lg); }
+</style>

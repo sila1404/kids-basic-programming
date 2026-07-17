@@ -1,0 +1,888 @@
+---
+/**
+ * Interactive robot maze — the digital version of the floor grid + arrow cards.
+ *
+ * modes:
+ *  - "drive":   buttons move the robot immediately (Lesson 1 — shouting commands)
+ *  - "program": lay out arrow cards first, then press Run (Lesson 2+)
+ *
+ * cfg via props; challenges swap the maze layout and can preload a (buggy) program.
+ */
+interface Challenge {
+  label: string;
+  start?: { r: number; c: number; dir: number };
+  treasure?: { r: number; c: number } | null;
+  walls?: [number, number][];
+  program?: (string | { n: number; body: string[] })[];
+  hint?: string;
+}
+
+interface Props {
+  id: string;
+  rows?: number;
+  cols?: number;
+  mode?: 'drive' | 'program';
+  start?: { r: number; c: number; dir: number };
+  treasure?: { r: number; c: number } | null;
+  walls?: [number, number][];
+  allowRepeat?: boolean;
+  builder?: boolean;
+  challenges?: Challenge[];
+  intro?: string;
+  /** when set, winning this maze marks that lesson as done (stored in the browser) */
+  lesson?: number;
+}
+
+const {
+  id,
+  rows = 4,
+  cols = 4,
+  mode = 'program',
+  start = { r: 3, c: 0, dir: 0 },
+  treasure = { r: 0, c: 3 },
+  walls = [],
+  allowRepeat = false,
+  builder = false,
+  challenges = [],
+  intro = '',
+  lesson = 0,
+} = Astro.props;
+
+const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, challenges, intro, lesson };
+---
+
+<div class="rmaze" id={id} data-cfg={JSON.stringify(cfg)}>
+  <div class="rmaze__stage">
+    <div class="rmaze__gridwrap">
+      <div class="rmaze__grid" role="img" aria-label="Robot maze grid"></div>
+    </div>
+    <p class="rmaze__msg" role="status" aria-live="polite"></p>
+  </div>
+  <div class="rmaze__panel">
+    {challenges.length > 0 && <div class="rmaze__challenges" role="group" aria-label="Challenges"></div>}
+    <div class="rmaze__palette" role="group" aria-label="Robot commands"></div>
+    {mode === 'program' && (
+      <div class="rmaze__progwrap">
+        <p class="mono-label rmaze__proglabel">The program</p>
+        <div class="rmaze__prog" aria-label="Your program"></div>
+      </div>
+    )}
+    <div class="rmaze__actions"></div>
+  </div>
+</div>
+
+<style>
+  .rmaze {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+    background: var(--color-paper);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-lg);
+  }
+  @media (max-width: 48rem) {
+    .rmaze { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .rmaze__gridwrap { max-width: 26rem; }
+  .rmaze__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    gap: 4px;
+    background: var(--color-paper-2);
+    border-radius: 18px;
+    padding: 6px;
+    touch-action: manipulation;
+  }
+
+  .rmaze :global(.cell) {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--color-paper);
+    position: relative;
+    border: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+  .rmaze :global(.cell--alt) { background: oklch(95.5% 0.014 95); }
+  .rmaze :global(.cell--wall) {
+    background: var(--color-ink);
+    background-image: repeating-linear-gradient(
+      45deg,
+      oklch(30% 0.02 250) 0 6px,
+      oklch(20% 0.012 250) 6px 12px
+    );
+  }
+  .rmaze--build :global(.cell) { cursor: pointer; }
+  .rmaze--build :global(.cell:hover) { outline: 3px dashed var(--color-accent-2); outline-offset: -3px; }
+
+  .rmaze :global(.cell__star) {
+    width: 62%;
+    height: 62%;
+    color: var(--color-accent-3);
+    animation: star-twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes star-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.14) rotate(8deg); }
+  }
+
+  /* the robot — pure CSS, pear-yellow, faces the way it walks */
+  .rmaze :global(.bot-seat) {
+    position: absolute;
+    z-index: var(--z-raised);
+    pointer-events: none;
+    transition: transform var(--dur-step) var(--ease-in-out);
+  }
+  .rmaze :global(.bot-seat.no-anim) { transition: none; }
+  .rmaze :global(.bot) {
+    position: absolute;
+    inset: 12%;
+    background: var(--color-accent);
+    border-radius: 30% 30% 24% 24%;
+    box-shadow: 0 3px 0 0 var(--color-accent-deep);
+  }
+  .rmaze :global(.bot::before) {
+    /* eyes near the top = the way it's facing */
+    content: '';
+    position: absolute;
+    top: 26%;
+    left: 24%;
+    width: 13%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 2.4em 0 0 var(--color-ink);
+    font-size: 0.1em;
+    animation: bot-blink 4s infinite;
+  }
+  .rmaze :global(.bot::after) {
+    /* smile */
+    content: '';
+    position: absolute;
+    top: 52%;
+    left: 38%;
+    width: 24%;
+    height: 12%;
+    border-radius: 0 0 999px 999px;
+    background: var(--color-ink);
+  }
+  .rmaze :global(.bot__hat) {
+    /* little pointer showing "forward" */
+    position: absolute;
+    top: -14%;
+    left: 50%;
+    width: 18%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: var(--color-accent-3);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  @keyframes bot-blink {
+    0%, 91%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.15); }
+  }
+  .rmaze :global(.bot.bump) { animation: bot-bump 450ms var(--ease-out); }
+  @keyframes bot-bump {
+    0% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-8%) rotate(-7deg); }
+    60% { transform: translateY(2%) rotate(5deg); }
+    100% { transform: translateY(0) rotate(0); }
+  }
+  .rmaze :global(.bot.happy) { animation: bot-happy 700ms var(--ease-spring); }
+  @keyframes bot-happy {
+    0%, 100% { transform: scale(1); }
+    35% { transform: scale(1.18) rotate(-5deg); }
+    70% { transform: scale(1.08) rotate(4deg); }
+  }
+
+  .rmaze__msg {
+    min-height: 2.6em;
+    margin: var(--space-md) 0 0;
+    font-weight: 600;
+    font-size: var(--text-md);
+    line-height: 1.35;
+    max-width: none;
+  }
+
+  .rmaze__proglabel { margin: 0 0 var(--space-2xs); }
+
+  .rmaze__palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+  .rmaze :global(.cmd) {
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    min-width: 64px;
+    min-height: 64px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 16px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--color-ink);
+    background: var(--tint-pear);
+    box-shadow: 0 3px 0 0 var(--color-accent-deep);
+    transition: transform var(--dur-press) var(--ease-press), box-shadow var(--dur-press) var(--ease-press);
+  }
+  .rmaze :global(.cmd:hover) { transform: translateY(-2px); box-shadow: 0 5px 0 0 var(--color-accent-deep); }
+  .rmaze :global(.cmd:active) { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--color-accent-deep); }
+  .rmaze :global(.cmd--turn) { background: var(--tint-cyan); box-shadow: 0 3px 0 0 var(--color-accent-2-deep); }
+  .rmaze :global(.cmd--turn:hover) { box-shadow: 0 5px 0 0 var(--color-accent-2-deep); }
+  .rmaze :global(.cmd--turn:active) { box-shadow: 0 1px 0 0 var(--color-accent-2-deep); }
+  .rmaze :global(.cmd--rep) { background: var(--tint-coral); box-shadow: 0 3px 0 0 var(--color-accent-3-deep); }
+  .rmaze :global(.cmd--rep:hover) { box-shadow: 0 5px 0 0 var(--color-accent-3-deep); }
+  .rmaze :global(.cmd--rep:active) { box-shadow: 0 1px 0 0 var(--color-accent-3-deep); }
+  .rmaze :global(.cmd svg) { width: 28px; height: 28px; }
+
+  .rmaze__prog {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 64px;
+    padding: var(--space-xs);
+    background: var(--color-paper-2);
+    border-radius: 16px;
+    margin-bottom: var(--space-md);
+  }
+  .rmaze :global(.pcard) {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--color-rule);
+    border-radius: 12px;
+    background: var(--color-paper);
+    cursor: pointer;
+    padding: 0;
+    transition: transform var(--dur-press) var(--ease-press);
+  }
+  .rmaze :global(.pcard:hover) { transform: translateY(-2px) rotate(-2deg); border-color: var(--color-accent-3); }
+  .rmaze :global(.pcard svg) { width: 26px; height: 26px; }
+  .rmaze :global(.pcard.now) {
+    border-color: var(--color-accent-deep);
+    background: var(--tint-pear);
+    transform: scale(1.12);
+  }
+  .rmaze :global(.rep) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: 6px;
+    border: 3px dashed var(--color-accent-3);
+    border-radius: 14px;
+    background: var(--color-paper);
+    cursor: pointer;
+  }
+  .rmaze :global(.rep.open) {
+    border-style: solid;
+    box-shadow: 0 0 0 3px oklch(68% 0.24 18 / 0.25);
+  }
+  .rmaze :global(.rep__count) {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    font-family: var(--font-label);
+    font-weight: 500;
+    font-size: var(--text-md);
+    background: var(--tint-coral);
+    color: var(--color-accent-3-deep);
+    cursor: pointer;
+  }
+  .rmaze :global(.rep__body) {
+    display: flex;
+    gap: var(--space-2xs);
+    min-width: 48px;
+    min-height: 48px;
+    align-items: center;
+  }
+  .rmaze :global(.rep__iter) {
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--color-accent-3-deep);
+    min-width: 3ch;
+  }
+  .rmaze :global(.prog-hint) {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    margin: 0;
+    padding-inline: var(--space-xs);
+  }
+
+  .rmaze__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+  .rmaze__challenges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+  .rmaze :global(.chip) {
+    border: 2px solid var(--color-rule);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    padding: 0.45rem 0.9rem;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  .rmaze :global(.chip[aria-pressed='true']) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+  .rmaze :global(.runs) {
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--color-ink-2);
+    margin-left: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rmaze :global(.bot-seat) { transition: none; }
+    .rmaze :global(.cell__star),
+    .rmaze :global(.bot::before) { animation: none; }
+  }
+</style>
+
+<script>
+  const ICONS = {
+    F: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5"/><path d="m5.5 11 6.5-6.5L18.5 11"/></svg>',
+    L: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 4.5 9 9 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 5.5 5.5V20"/></svg>',
+    R: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4.5 4.5 4.5L15 13.5"/><path d="M19.5 9H10a5.5 5.5 0 0 0-5.5 5.5V20"/></svg>',
+    STAR: '<svg class="cell__star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5c.9 4.9 2.4 6.6 8.6 8.1-6.2 2.4-7.5 4-8.6 10.4-1.1-6.4-2.4-8-8.6-10.4C9.6 8.1 11.1 6.4 12 1.5Z"/></svg>',
+  };
+  const NAMES = { F: 'Step forward', L: 'Turn left', R: 'Turn right' };
+  const DELTA = [
+    [-1, 0],
+    [0, 1],
+    [1, 0],
+    [0, -1],
+  ];
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  class MazeGame {
+    constructor(root) {
+      this.root = root;
+      this.cfg = JSON.parse(root.dataset.cfg);
+      this.grid = root.querySelector('.rmaze__grid');
+      this.msg = root.querySelector('.rmaze__msg');
+      this.palette = root.querySelector('.rmaze__palette');
+      this.progEl = root.querySelector('.rmaze__prog');
+      this.actions = root.querySelector('.rmaze__actions');
+      this.challengeEl = root.querySelector('.rmaze__challenges');
+      this.program = [];
+      this.openRep = null;
+      this.running = false;
+      this.abort = false;
+      this.buildMode = false;
+      this.runs = 0;
+      this.level = {
+        start: this.cfg.start,
+        treasure: this.cfg.treasure,
+        walls: (this.cfg.walls || []).map(([r, c]) => `${r},${c}`),
+      };
+      this.buildUI();
+      this.renderGrid();
+      this.resetRobot(true);
+      if (this.cfg.intro) this.say(this.cfg.intro);
+      if (this.cfg.challenges?.length) this.loadChallenge(0);
+    }
+
+    /* ---------- messages ---------- */
+    say(text, tone) {
+      this.msg.textContent = text;
+      this.msg.style.color =
+        tone === 'bad' ? 'var(--color-accent-3-deep)' : tone === 'good' ? 'var(--color-mint-deep)' : 'var(--color-ink)';
+    }
+
+    /* ---------- grid ---------- */
+    renderGrid() {
+      const { rows, cols } = this.cfg;
+      this.grid.style.setProperty('--cols', cols);
+      this.grid.innerHTML = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = document.createElement(this.cfg.builder ? 'button' : 'div');
+          cell.className = 'cell' + ((r + c) % 2 ? ' cell--alt' : '');
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          if (this.cfg.builder) {
+            cell.type = 'button';
+            cell.setAttribute('aria-label', `Cell row ${r + 1}, column ${c + 1}`);
+            cell.addEventListener('click', () => this.editCell(r, c));
+          }
+          if (this.level.walls.includes(`${r},${c}`)) cell.classList.add('cell--wall');
+          if (this.level.treasure && this.level.treasure.r === r && this.level.treasure.c === c) {
+            cell.innerHTML = ICONS.STAR;
+          }
+          this.grid.appendChild(cell);
+        }
+      }
+      // robot overlay
+      this.seat = document.createElement('div');
+      this.seat.className = 'bot-seat';
+      const pad = 6, gap = 4;
+      this.seat.style.width = `calc((100% - ${pad * 2}px - ${(cols - 1) * gap}px) / ${cols})`;
+      this.seat.style.height = `calc((100% - ${pad * 2}px - ${(rows - 1) * gap}px) / ${rows})`;
+      this.seat.style.top = `${pad}px`;
+      this.seat.style.left = `${pad}px`;
+      this.seat.innerHTML = '<div class="bot"><span class="bot__hat"></span></div>';
+      this.grid.appendChild(this.seat);
+      this.bot = this.seat.querySelector('.bot');
+    }
+
+    placeRobot() {
+      const gap = 4;
+      this.seat.style.transform = `translate(calc(${this.c} * (100% + ${gap}px)), calc(${this.r} * (100% + ${gap}px))) rotate(${this.angle}deg)`;
+    }
+
+    resetRobot(instant) {
+      const s = this.level.start;
+      this.r = s.r;
+      this.c = s.c;
+      this.dir = s.dir;
+      this.angle = s.dir * 90;
+      if (instant) this.seat.classList.add('no-anim');
+      this.placeRobot();
+      if (instant) requestAnimationFrame(() => this.seat.classList.remove('no-anim'));
+    }
+
+    /* ---------- builder ---------- */
+    editCell(r, c) {
+      if (!this.buildMode || this.running) return;
+      const key = `${r},${c}`;
+      const s = this.level.start;
+      if (r === s.r && c === s.c) {
+        this.say('That is where the robot starts — pick another square.');
+        return;
+      }
+      const t = this.level.treasure;
+      if (this.level.walls.includes(key)) {
+        // wall -> treasure (move it here)
+        this.level.walls = this.level.walls.filter((w) => w !== key);
+        this.level.treasure = { r, c };
+      } else if (t && t.r === r && t.c === c) {
+        this.level.treasure = null; // treasure -> empty
+      } else {
+        this.level.walls.push(key); // empty -> wall
+      }
+      this.renderGrid();
+      this.resetRobot(true);
+    }
+
+    /* ---------- moves ---------- */
+    async doOp(op) {
+      if (op === 'L') {
+        this.dir = (this.dir + 3) % 4;
+        this.angle -= 90;
+        this.placeRobot();
+        await sleep(reduced ? 120 : 400);
+        return 'ok';
+      }
+      if (op === 'R') {
+        this.dir = (this.dir + 1) % 4;
+        this.angle += 90;
+        this.placeRobot();
+        await sleep(reduced ? 120 : 400);
+        return 'ok';
+      }
+      // forward
+      const [dr, dc] = DELTA[this.dir];
+      const nr = this.r + dr;
+      const nc = this.c + dc;
+      const blocked =
+        nr < 0 || nc < 0 || nr >= this.cfg.rows || nc >= this.cfg.cols || this.level.walls.includes(`${nr},${nc}`);
+      if (blocked) {
+        this.bot.classList.remove('bump');
+        void this.bot.offsetWidth;
+        this.bot.classList.add('bump');
+        return 'bump';
+      }
+      this.r = nr;
+      this.c = nc;
+      this.placeRobot();
+      await sleep(reduced ? 120 : 420);
+      const t = this.level.treasure;
+      if (t && t.r === this.r && t.c === this.c) return 'win';
+      return 'ok';
+    }
+
+    markDone() {
+      // per-lesson progress, saved in this browser only
+      if (!this.cfg.lesson) return;
+      try {
+        const key = 'silly-robots-progress';
+        const done = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!done.includes(this.cfg.lesson)) {
+          done.push(this.cfg.lesson);
+          localStorage.setItem(key, JSON.stringify(done));
+        }
+      } catch {
+        /* private mode etc. — progress just isn't saved */
+      }
+      document.dispatchEvent(new CustomEvent('lesson-done', { detail: this.cfg.lesson }));
+    }
+
+    celebrate() {
+      this.bot.classList.remove('happy');
+      void this.bot.offsetWidth;
+      this.bot.classList.add('happy');
+      if (!reduced) {
+        const rect = this.seat.getBoundingClientRect();
+        for (let i = 0; i < 5; i++) {
+          const star = document.createElement('span');
+          star.className = 'star-burst';
+          star.style.left = `${rect.left + rect.width / 2 - 14 + (Math.random() * 60 - 30)}px`;
+          star.style.top = `${rect.top + rect.height / 2 - 14 + (Math.random() * 60 - 30) + window.scrollY}px`;
+          star.style.position = 'absolute';
+          document.body.appendChild(star);
+          setTimeout(() => star.remove(), 500);
+        }
+      }
+    }
+
+    /* ---------- program model ---------- */
+    cardEl(op, parent) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pcard';
+      b.innerHTML = ICONS[op];
+      b.title = `${NAMES[op]} — tap to remove`;
+      b.setAttribute('aria-label', `${NAMES[op]} card. Tap to remove it.`);
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.running) return;
+        const list = parent ? parent.body : this.program;
+        const i = list.findIndex((item) => item.el === b);
+        if (i > -1) list.splice(i, 1);
+        b.remove();
+        this.progHint();
+      });
+      return b;
+    }
+
+    addOp(op) {
+      if (this.running) return;
+      if (this.cfg.mode === 'drive') {
+        this.driveOp(op);
+        return;
+      }
+      const item = { t: op, el: this.cardEl(op, this.openRep) };
+      if (this.openRep) {
+        this.openRep.body.push(item);
+        this.openRep.bodyEl.appendChild(item.el);
+      } else {
+        this.program.push(item);
+        this.progEl.appendChild(item.el);
+      }
+      this.progHint();
+    }
+
+    addRep() {
+      if (this.running || !this.cfg.allowRepeat) return;
+      const rep = { t: 'REP', n: 3, body: [] };
+      const el = document.createElement('div');
+      el.className = 'rep open';
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-label', 'Repeat block — cards inside run again and again');
+      const count = document.createElement('button');
+      count.type = 'button';
+      count.className = 'rep__count';
+      count.textContent = '3×';
+      count.title = 'Tap to change how many times';
+      count.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.running) return;
+        rep.n = rep.n >= 6 ? 2 : rep.n + 1;
+        count.textContent = `${rep.n}×`;
+      });
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'rep__body';
+      const iter = document.createElement('span');
+      iter.className = 'rep__iter';
+      el.append(count, bodyEl, iter);
+      el.addEventListener('click', () => {
+        if (this.running) return;
+        if (this.openRep === rep) {
+          this.closeRep();
+        } else {
+          this.closeRep();
+          this.openRep = rep;
+          el.classList.add('open');
+        }
+      });
+      rep.el = el;
+      rep.bodyEl = bodyEl;
+      rep.countEl = count;
+      rep.iterEl = iter;
+      this.closeRep();
+      this.openRep = rep;
+      this.program.push(rep);
+      this.progEl.appendChild(el);
+      this.say('Cards you tap now go inside the repeat box. Tap the box to close it.');
+      this.progHint();
+    }
+
+    closeRep() {
+      if (this.openRep) {
+        this.openRep.el.classList.remove('open');
+        this.openRep = null;
+      }
+    }
+
+    clearProgram() {
+      if (this.running) return;
+      this.program = [];
+      this.openRep = null;
+      this.progEl.innerHTML = '';
+      this.progHint();
+    }
+
+    progHint() {
+      if (!this.progEl) return;
+      let hint = this.progEl.querySelector('.prog-hint');
+      if (this.program.length === 0) {
+        if (!hint) {
+          hint = document.createElement('p');
+          hint.className = 'prog-hint';
+          hint.textContent = 'Tap the cards above to write your program…';
+          this.progEl.appendChild(hint);
+        }
+      } else if (hint) {
+        hint.remove();
+      }
+    }
+
+    loadProgram(items) {
+      this.clearProgram();
+      for (const it of items) {
+        if (typeof it === 'string') {
+          const item = { t: it, el: this.cardEl(it, null) };
+          this.program.push(item);
+          this.progEl.appendChild(item.el);
+        } else {
+          this.addRep();
+          const rep = this.openRep;
+          rep.n = it.n;
+          rep.countEl.textContent = `${it.n}×`;
+          for (const op of it.body) {
+            const item = { t: op, el: this.cardEl(op, rep) };
+            rep.body.push(item);
+            rep.bodyEl.appendChild(item.el);
+          }
+          this.closeRep();
+        }
+      }
+      this.progHint();
+    }
+
+    /* ---------- run ---------- */
+    flatten() {
+      const steps = [];
+      for (const item of this.program) {
+        if (item.t === 'REP') {
+          for (let i = 1; i <= item.n; i++) {
+            for (const sub of item.body) steps.push({ op: sub.t, el: sub.el, rep: item, iter: i });
+          }
+        } else {
+          steps.push({ op: item.t, el: item.el });
+        }
+      }
+      return steps;
+    }
+
+    async run() {
+      if (this.running) {
+        this.abort = true;
+        return;
+      }
+      const steps = this.flatten();
+      if (steps.length === 0) {
+        this.say('The program is empty! Tap some arrow cards first.');
+        return;
+      }
+      this.running = true;
+      this.abort = false;
+      this.closeRep();
+      this.runBtn.textContent = 'Stop';
+      this.runs += 1;
+      if (this.runsEl) this.runsEl.textContent = `test runs: ${this.runs}`;
+      this.resetRobot(true);
+      this.say('Robot is following the program…');
+      await sleep(reduced ? 150 : 500);
+      let result = 'done';
+      for (const step of steps) {
+        if (this.abort) { result = 'stopped'; break; }
+        step.el.classList.add('now');
+        if (step.rep) step.rep.iterEl.textContent = `${step.iter}/${step.rep.n}`;
+        const out = await this.doOp(step.op);
+        step.el.classList.remove('now');
+        if (out === 'bump') { result = 'bump'; break; }
+        if (out === 'win') { result = 'win'; break; }
+      }
+      this.progEl?.querySelectorAll('.rep__iter').forEach((el) => (el.textContent = ''));
+      this.running = false;
+      this.runBtn.textContent = 'Run the program';
+      if (result === 'win') {
+        this.celebrate();
+        this.markDone();
+        this.say('The robot found the treasure! You wrote a working program!', 'good');
+      } else if (result === 'bump') {
+        this.say('Bump! The robot can’t walk there. That’s a bug — fix the cards and run it again.', 'bad');
+      } else if (result === 'stopped') {
+        this.say('Stopped. Fix your cards, then run it again.');
+      } else if (this.level.treasure) {
+        this.say('The program finished, but no treasure yet. Find the bug and fix it!', 'bad');
+      } else {
+        this.say('The program finished. Nice driving!');
+      }
+    }
+
+    async driveOp(op) {
+      if (this.running) return;
+      this.running = true;
+      const out = await this.doOp(op);
+      this.running = false;
+      if (out === 'bump') this.say('Bump! The robot does exactly what you say — even into a wall.', 'bad');
+      else if (out === 'win') {
+        this.celebrate();
+        this.markDone();
+        this.say('The robot reached the star! Great instructions!', 'good');
+      } else {
+        this.say(NAMES[op] + '!');
+      }
+    }
+
+    /* ---------- challenges ---------- */
+    loadChallenge(i) {
+      const ch = this.cfg.challenges[i];
+      if (!ch) return;
+      this.challengeEl.querySelectorAll('.chip').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      if (ch.start) this.level.start = ch.start;
+      if (ch.walls) this.level.walls = ch.walls.map(([r, c]) => `${r},${c}`);
+      if ('treasure' in ch) this.level.treasure = ch.treasure;
+      this.renderGrid();
+      this.resetRobot(true);
+      if (ch.program) this.loadProgram(ch.program);
+      else this.clearProgram();
+      this.runs = 0;
+      if (this.runsEl) this.runsEl.textContent = '';
+      this.say(ch.hint || `Challenge: ${ch.label}`);
+    }
+
+    /* ---------- UI ---------- */
+    buildUI() {
+      // palette
+      const mk = (op, cls, label) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `cmd ${cls}`;
+        b.innerHTML = `${ICONS[op]}<span>${label}</span>`;
+        b.setAttribute('aria-label', NAMES[op]);
+        b.addEventListener('click', () => this.addOp(op));
+        return b;
+      };
+      this.palette.append(mk('L', 'cmd--turn', 'Turn'), mk('F', '', 'Step'), mk('R', 'cmd--turn', 'Turn'));
+      if (this.cfg.allowRepeat && this.cfg.mode === 'program') {
+        const rep = document.createElement('button');
+        rep.type = 'button';
+        rep.className = 'cmd cmd--rep';
+        rep.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3.5 21 7.5l-4 4"/><path d="M21 7.5H8a5 5 0 0 0-5 5v0"/><path d="m7 20.5-4-4 4-4"/><path d="M3 16.5h13a5 5 0 0 0 5-5v0"/></svg><span>Repeat</span>`;
+        rep.setAttribute('aria-label', 'Add a repeat box');
+        rep.addEventListener('click', () => this.addRep());
+        this.palette.append(rep);
+      }
+
+      // actions
+      if (this.cfg.mode === 'program') {
+        this.runBtn = document.createElement('button');
+        this.runBtn.type = 'button';
+        this.runBtn.className = 'btn';
+        this.runBtn.textContent = 'Run the program';
+        this.runBtn.addEventListener('click', () => this.run());
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'btn btn--soft btn--sm';
+        clear.textContent = 'Clear cards';
+        clear.addEventListener('click', () => this.clearProgram());
+        this.actions.append(this.runBtn, clear);
+      }
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'btn btn--soft btn--sm';
+      reset.textContent = 'Robot to start';
+      reset.addEventListener('click', () => {
+        if (!this.running) {
+          this.resetRobot(false);
+          this.say('');
+        }
+      });
+      this.actions.append(reset);
+
+      if (this.cfg.builder) {
+        const build = document.createElement('button');
+        build.type = 'button';
+        build.className = 'btn btn--cyan btn--sm';
+        build.textContent = 'Build the maze';
+        build.setAttribute('aria-pressed', 'false');
+        build.addEventListener('click', () => {
+          this.buildMode = !this.buildMode;
+          build.setAttribute('aria-pressed', String(this.buildMode));
+          build.textContent = this.buildMode ? 'Done building' : 'Build the maze';
+          this.root.classList.toggle('rmaze--build', this.buildMode);
+          this.say(
+            this.buildMode
+              ? 'Tap a square: once for a wall, again for the treasure, again to clear it.'
+              : 'Maze ready! Now write a program to reach the treasure.'
+          );
+        });
+        this.actions.append(build);
+      }
+
+      if (this.cfg.mode === 'program') {
+        this.runsEl = document.createElement('span');
+        this.runsEl.className = 'runs';
+        this.actions.append(this.runsEl);
+      }
+
+      // challenge chips
+      if (this.cfg.challenges?.length && this.challengeEl) {
+        this.cfg.challenges.forEach((ch, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip';
+          b.textContent = ch.label;
+          b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', () => !this.running && this.loadChallenge(i));
+          this.challengeEl.appendChild(b);
+        });
+      }
+    }
+  }
+
+  document.querySelectorAll('.rmaze').forEach((el) => new MazeGame(el));
+</script>

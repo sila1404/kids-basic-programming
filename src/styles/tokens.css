@@ -1,0 +1,87 @@
+/* Hallmark · genre: playful · macrostructure: Narrative Workflow · theme: Hum · enrichment: Tier-A CSS robot character · nav: N5 · footer: Ft8
+ * Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5
+ * axes: paper=light(97%) · display=rounded-sans · accent=multi (pear 95 / cyan 235 / coral 18)
+ * audience: kids 5–7 + their teacher · use: teach the 6-week unplugged programming course · tone: playful (Hum)
+ */
+:root {
+  /* ---- color · Hum multi-accent ---- */
+  --color-paper: oklch(97% 0.012 95);
+  --color-paper-2: oklch(94% 0.016 95);
+  --color-paper-3: oklch(91% 0.02 95);
+  --color-ink: oklch(20% 0.012 250);
+  --color-ink-2: oklch(20% 0.012 250 / 0.72);
+  --color-rule: oklch(84% 0.02 95);
+
+  --color-accent: oklch(86% 0.18 95);        /* pear — primary action, character */
+  --color-accent-deep: oklch(72% 0.155 95);  /* pear edge (button thickness) */
+  --color-accent-2: oklch(66% 0.18 235);     /* sky-cyan — links, hover tints */
+  --color-accent-2-deep: oklch(46% 0.14 235);/* cyan readable on cream */
+  --color-accent-3: oklch(68% 0.24 18);      /* coral — one high-energy moment */
+  --color-accent-3-deep: oklch(52% 0.19 18); /* coral readable on cream */
+  --color-mint: oklch(80% 0.16 150);
+  --color-mint-deep: oklch(45% 0.12 150);
+  --color-lavender: oklch(74% 0.16 305);
+  --color-lavender-deep: oklch(48% 0.13 305);
+
+  --color-focus: oklch(46% 0.14 235);
+
+  /* tint surfaces (accents own their own bands) */
+  --tint-pear: oklch(93% 0.07 95);
+  --tint-cyan: oklch(93% 0.045 235);
+  --tint-coral: oklch(93% 0.045 25);
+  --tint-mint: oklch(94% 0.05 150);
+  --tint-lavender: oklch(94% 0.045 305);
+
+  /* ---- type · Plus Jakarta Sans + JetBrains Mono, no serif ---- */
+  --font-display: 'Plus Jakarta Sans', 'Geist', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Geist', system-ui, sans-serif;
+  --font-label: 'JetBrains Mono', ui-monospace, monospace;
+
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.5625rem;
+  --text-xl: 1.9531rem;
+  --text-2xl: 2.4414rem;
+  --text-3xl: 3.0518rem;
+  --text-display: clamp(2.5rem, 4.5vw + 1rem, 4.75rem);
+  --text-display-s: clamp(2rem, 3vw + 1rem, 3.05rem);
+
+  /* ---- space · 4pt ---- */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* ---- shape · chunky kid-toy physics ---- */
+  --radius-card: 28px;
+  --radius-input: 14px;
+  --radius-pill: 999px;
+  --shadow-card: 0 3px 0 0 var(--color-rule), 0 14px 28px -18px oklch(20% 0.012 250 / 0.22);
+  --shadow-card-hover: 0 5px 0 0 var(--color-rule), 0 20px 36px -18px oklch(20% 0.012 250 / 0.26);
+
+  /* ---- motion ---- */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-press: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-press: 140ms;
+  --dur-card: 220ms;
+  --dur-step: 380ms;
+
+  /* ---- z scale ---- */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-toast: 500;
+
+  /* ---- shell ---- */
+  --shell: 68rem;
+  --page-gutter: clamp(1rem, 4vw, 2rem);
+  --rule-hair: 1.5px;
+}

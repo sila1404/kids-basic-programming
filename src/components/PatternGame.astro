@@ -1,0 +1,174 @@
+---
+/**
+ * Pattern game (Lesson 5 warm-up, on screen).
+ * A bead pattern is shown with one missing — kids tap the bead that comes next,
+ * then the pattern is read back as a loop.
+ */
+---
+
+<div class="pgame" id="pattern-game">
+  <p class="mono-label pgame__round">pattern 1 of 5</p>
+  <div class="pgame__beads" aria-label="The pattern so far"></div>
+  <p class="pgame__q">Which bead comes next?</p>
+  <div class="pgame__choices" role="group" aria-label="Pick the next bead"></div>
+  <p class="pgame__msg" role="status" aria-live="polite"></p>
+</div>
+
+<style>
+  .pgame {
+    background: var(--color-paper);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-lg);
+  }
+  .pgame__round { margin: 0 0 var(--space-sm); }
+  .pgame__beads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+    min-height: 3rem;
+    margin-bottom: var(--space-sm);
+  }
+  .pgame :global(.bead) {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    box-shadow: inset 0 -4px 0 oklch(0% 0 0 / 0.14);
+  }
+  .pgame :global(.bead--gap) {
+    background: transparent;
+    border: 3px dashed var(--color-rule);
+    box-shadow: none;
+    animation: gap-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes gap-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  .pgame :global(.bead--pear) { background: var(--color-accent); }
+  .pgame :global(.bead--cyan) { background: var(--color-accent-2); }
+  .pgame :global(.bead--coral) { background: var(--color-accent-3); }
+  .pgame :global(.bead--mint) { background: var(--color-mint); }
+  .pgame__q { font-weight: 600; margin-bottom: var(--space-sm); }
+  .pgame__choices { display: flex; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+  .pgame :global(.bead-btn) {
+    width: 3.4rem;
+    height: 3.4rem;
+    border-radius: 50%;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    transition: transform var(--dur-press) var(--ease-spring);
+  }
+  .pgame :global(.bead-btn:hover) { transform: translateY(-3px) scale(1.06); }
+  .pgame :global(.bead-btn:active) { transform: translateY(1px); }
+  .pgame :global(.bead-btn .bead) { width: 2.8rem; height: 2.8rem; }
+  .pgame :global(.bead-btn.wrong) { animation: bead-no 350ms var(--ease-out); }
+  @keyframes bead-no {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-6px); }
+    60% { transform: translateX(6px); }
+  }
+  .pgame__msg {
+    min-height: 2.4em;
+    font-weight: 600;
+    margin: 0;
+    max-width: none;
+  }
+  .pgame__msg :global(code) {
+    font-family: var(--font-label);
+    font-size: 0.95em;
+    background: var(--color-paper-2);
+    border-radius: 8px;
+    padding: 0.1em 0.45em;
+  }
+</style>
+
+<script>
+  const root = document.getElementById('pattern-game');
+  if (root) {
+    // Each round: the repeating unit + how many times it is shown before the gap.
+    const ROUNDS = [
+      { unit: ['coral', 'cyan'], shown: 5 },
+      { unit: ['pear', 'pear', 'cyan'], shown: 7 },
+      { unit: ['mint', 'coral', 'coral'], shown: 8 },
+      { unit: ['cyan', 'pear', 'mint'], shown: 7 },
+      { unit: ['coral', 'coral', 'cyan', 'pear'], shown: 9 },
+    ];
+    const NAMES = { pear: 'yellow', cyan: 'blue', coral: 'red', mint: 'green' };
+    const beadsEl = root.querySelector('.pgame__beads');
+    const choicesEl = root.querySelector('.pgame__choices');
+    const roundEl = root.querySelector('.pgame__round');
+    const msgEl = root.querySelector('.pgame__msg');
+    const qEl = root.querySelector('.pgame__q');
+    let round = 0;
+    let locked = false;
+
+    const render = () => {
+      const { unit, shown } = ROUNDS[round];
+      roundEl.textContent = `pattern ${round + 1} of 5`;
+      qEl.textContent = 'Which bead comes next?';
+      beadsEl.innerHTML = '';
+      for (let i = 0; i < shown; i++) {
+        const b = document.createElement('span');
+        b.className = `bead bead--${unit[i % unit.length]}`;
+        beadsEl.appendChild(b);
+      }
+      const gap = document.createElement('span');
+      gap.className = 'bead bead--gap';
+      beadsEl.appendChild(gap);
+
+      const answer = unit[shown % unit.length];
+      const options = [...new Set([answer, ...['pear', 'cyan', 'coral', 'mint'].filter((c) => c !== answer)])].slice(0, 3);
+      options.sort(() => Math.random() - 0.5);
+      choicesEl.innerHTML = '';
+      options.forEach((color) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bead-btn';
+        btn.setAttribute('aria-label', `${NAMES[color]} bead`);
+        btn.innerHTML = `<span class="bead bead--${color}"></span>`;
+        btn.addEventListener('click', () => {
+          if (locked) return;
+          if (color === answer) {
+            locked = true;
+            gap.className = `bead bead--${answer}`;
+            const loop = unit.map((c) => NAMES[c]).join(', ');
+            msgEl.innerHTML = `Yes! Said as a loop, that’s <code>repeat forever: ${loop}</code>`;
+            const rect = btn.getBoundingClientRect();
+            const star = document.createElement('span');
+            star.className = 'star-burst';
+            star.style.position = 'absolute';
+            star.style.left = `${rect.left + rect.width / 2 - 14}px`;
+            star.style.top = `${rect.top - 10 + window.scrollY}px`;
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 500);
+            setTimeout(() => {
+              locked = false;
+              msgEl.textContent = '';
+              if (round < ROUNDS.length - 1) {
+                round += 1;
+                render();
+              } else {
+                beadsEl.innerHTML = '';
+                choicesEl.innerHTML = '';
+                qEl.textContent = 'All five patterns spotted!';
+                msgEl.textContent = 'You’re a pattern spotter — patterns are loops your eyes can see.';
+                roundEl.textContent = 'done!';
+              }
+            }, 2200);
+          } else {
+            btn.classList.add('wrong');
+            setTimeout(() => btn.classList.remove('wrong'), 400);
+            msgEl.textContent = 'Not quite — say the pattern out loud and try again!';
+          }
+        });
+        choicesEl.appendChild(btn);
+      });
+    };
+    render();
+  }
+</script>

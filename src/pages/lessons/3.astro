@@ -1,0 +1,116 @@
+---
+import Lesson from '../../layouts/Lesson.astro';
+import RobotMaze from '../../components/RobotMaze.astro';
+---
+
+<Lesson
+  n={3}
+  title="Debugging day"
+  goal="Finding and fixing bugs is a skill to be proud of — not a failure."
+  accent="coral"
+>
+  <section class="section">
+    <h2>Try it here: the bug hunt</h2>
+    <p>
+      Each of these programs is <em>almost</em> right — but one card is wrong or missing. Press
+      <strong>Run</strong> and watch carefully. When the robot goes wrong, you&rsquo;ve found the bug! Tap the
+      bad card to remove it, fix the program, and prove it works.
+    </p>
+    <RobotMaze
+      id="maze-l3"
+      lesson={3}
+      mode="program"
+      rows={4}
+      cols={4}
+      start={{ r: 3, c: 0, dir: 0 }}
+      treasure={{ r: 0, c: 0 }}
+      challenges={[
+        {
+          label: 'Bug hunt 1',
+          start: { r: 3, c: 0, dir: 0 },
+          treasure: { r: 0, c: 0 },
+          walls: [],
+          program: ['F', 'F', 'R'],
+          hint: 'This program should reach the star. Run it — where does it go wrong?',
+        },
+        {
+          label: 'Bug hunt 2',
+          start: { r: 3, c: 0, dir: 0 },
+          treasure: { r: 1, c: 2 },
+          walls: [[2, 1]],
+          program: ['F', 'F', 'L', 'F', 'F'],
+          hint: 'One turn card is the wrong way round. Which one?',
+        },
+        {
+          label: 'Bug hunt 3',
+          start: { r: 3, c: 0, dir: 0 },
+          treasure: { r: 0, c: 2 },
+          walls: [[1, 1]],
+          program: ['F', 'F', 'F', 'R', 'F'],
+          hint: 'This robot stops just short of the star. Something is missing…',
+        },
+      ]}
+    />
+    <p class="after-note">
+      Say it loud when you find one: <strong>&ldquo;I found the bug!&rdquo;</strong> — that&rsquo;s the best
+      sentence in programming.
+    </p>
+  </section>
+
+  <section class="section--band band--coral">
+    <div>
+      <h2>The floor games <span class="mono-label">30–40 min, no screens</span></h2>
+      <ol class="steps">
+        <li>
+          <span class="mono-label">warm-up · 5 min</span>
+          <h3>A story about bugs</h3>
+          <p>&ldquo;Even grown-up programmers make bugs every single day. The best programmers are the best bug-finders.&rdquo;</p>
+        </li>
+        <li>
+          <span class="mono-label">main game · 15 min</span>
+          <h3>Bug hunt race</h3>
+          <p>
+            Prepare 3–4 arrow-card programs on the floor grid that are <em>almost</em> right — one wrong or
+            missing card each. Teams race to find the bug, fix it, and prove it by walking the program.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">pairs · 10 min</span>
+          <h3>The sabotage game</h3>
+          <p>
+            Pairs write a correct program for a simple maze, then secretly add one bug and swap with another
+            pair, who must find it.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">wrap-up · 5 min</span>
+          <h3>Sneakiest bug awards</h3>
+          <p>Everyone shares the sneakiest bug they found. Celebrate bugs loudly.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section lesson-close">
+    <div class="callout">
+      <p class="mono-label">a note for the teacher — not a score!</p>
+      <h2>What success looks like in class</h2>
+      <p>Kids saying &ldquo;I found the bug!&rdquo; with pride rather than frustration.</p>
+    </div>
+    <details class="teacher">
+      <summary>Teacher notes</summary>
+      <div class="teacher__body">
+        <ul>
+          <li>Keep every planted bug to exactly one card — two bugs at once is too hard at this age.</li>
+          <li>In the sabotage game, check each pair&rsquo;s &ldquo;correct&rdquo; program actually works before they add their bug.</li>
+          <li>Cheer for found bugs louder than for perfect runs.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</Lesson>
+
+<style>
+  .after-note { margin-top: var(--space-md); color: var(--color-ink-2); }
+  .lesson-close { display: grid; gap: var(--space-lg); }
+</style>

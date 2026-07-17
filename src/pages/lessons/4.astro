@@ -1,0 +1,116 @@
+---
+import Lesson from '../../layouts/Lesson.astro';
+import RobotMaze from '../../components/RobotMaze.astro';
+import LoopDance from '../../components/LoopDance.astro';
+---
+
+<Lesson
+  n={4}
+  title="Loops — repeat, repeat, repeat"
+  goal="When something happens again and again, write it once — with a repeat."
+  accent="mint"
+>
+  <section class="section">
+    <h2>Warm-up: the dance machine</h2>
+    <p>
+      Build a dance — clap, stomp, jump — then pick how many times to repeat it and press
+      <strong>Dance!</strong> Look at the writing under the robot: that little line is a real
+      <strong>loop</strong>.
+    </p>
+    <LoopDance />
+  </section>
+
+  <section class="section">
+    <h2>Try it here: the lazy programmer&rsquo;s maze</h2>
+    <p>
+      This hallway needs <em>five</em> step cards in a row. That&rsquo;s a lot of tapping! Try the new red
+      <strong>Repeat</strong> card instead: put one step card inside it and set it to 5×. Then try the square
+      challenge — the whole square is just one little loop.
+    </p>
+    <RobotMaze
+      id="maze-l4"
+      lesson={4}
+      mode="program"
+      rows={6}
+      cols={6}
+      start={{ r: 5, c: 0, dir: 0 }}
+      treasure={{ r: 0, c: 0 }}
+      allowRepeat={true}
+      challenges={[
+        {
+          label: 'Long hallway',
+          start: { r: 5, c: 0, dir: 0 },
+          treasure: { r: 0, c: 0 },
+          walls: [],
+          hint: 'Five steps straight up. Could one repeat card do it?',
+        },
+        {
+          label: 'The square',
+          start: { r: 5, c: 0, dir: 0 },
+          treasure: { r: 5, c: 1 },
+          walls: [[2, 2], [2, 3], [3, 2], [3, 3]],
+          hint: 'Walk all the way around the block: repeat 4× — five steps, then turn right.',
+        },
+      ]}
+    />
+  </section>
+
+  <section class="section--band band--mint">
+    <div>
+      <h2>The floor games <span class="mono-label">30–40 min, no screens</span></h2>
+      <ol class="steps">
+        <li>
+          <span class="mono-label">warm-up dance · 10 min</span>
+          <h3>Clap, stomp, jump</h3>
+          <p>
+            Teach the move sequence, then say &ldquo;do it 4 times.&rdquo; Write on the board:
+            <em>repeat 4: clap, stomp, jump.</em> That&rsquo;s a loop!
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">show · 10 min</span>
+          <h3>The long hallway problem</h3>
+          <p>
+            Show a program that needs ↑ ↑ ↑ ↑ ↑ ↑. Ask: &ldquo;That&rsquo;s a lot of cards. Is there a
+            shortcut?&rdquo; Introduce the REPEAT card: <em>repeat 6: ↑</em>.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">main game · 15 min</span>
+          <h3>Loop mazes</h3>
+          <p>
+            Floor grid with long straight paths — kids must use the repeat card in their programs. Bonus
+            challenge: a square path. <em>Repeat 4: ↑ ↑ →</em> walks the whole square.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">wrap-up · 5 min</span>
+          <h3>Rhythm loops</h3>
+          <p>Clap a pattern; kids continue it and say it as a loop (&ldquo;repeat forever: clap clap stomp&rdquo;).</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section lesson-close">
+    <div class="callout">
+      <p class="mono-label">a note for the teacher — not a score!</p>
+      <h2>What success looks like in class</h2>
+      <p>Kids reaching for the repeat card without being prompted.</p>
+    </div>
+    <details class="teacher">
+      <summary>Teacher notes</summary>
+      <div class="teacher__body">
+        <ul>
+          <li>On screen, the repeat card is a box: cards you tap go inside it while it&rsquo;s open, and tapping the ×3 changes the count.</li>
+          <li>If loops feel hard, go back to the dance — bodies understand repetition before cards do.</li>
+          <li>The &ldquo;human loop machine&rdquo; from Lesson 5 also works here as a spare activity.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</Lesson>
+
+<style>
+  .lesson-close { display: grid; gap: var(--space-lg); }
+</style>

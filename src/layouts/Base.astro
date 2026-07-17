@@ -1,0 +1,222 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'A playful website for teaching kids aged 5–7 how programming works — instructions, programs, bugs, debugging, loops and patterns. No computer skills needed.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the fun part</a>
+
+    <nav class="nav-pill" aria-label="Primary">
+      <a class="wordmark" href="/">
+        <span class="wordmark__bot" aria-hidden="true"></span>
+        Silly Robots
+      </a>
+      <ul class="nav-pill__links">
+        <li><a href="/#lessons">Lessons</a></li>
+        <li><a href="/playground/">Playground</a></li>
+      </ul>
+      <a class="btn btn--sm nav-pill__cta" href="/lessons/1/">Start</a>
+    </nav>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot-marquee" aria-label="Footer">
+      <div class="foot-marquee__track" aria-hidden="true">
+        <span>INSTRUCTION · PROGRAM · BUG · DEBUG · LOOP · PATTERN ·&nbsp;</span>
+        <span>INSTRUCTION · PROGRAM · BUG · DEBUG · LOOP · PATTERN ·&nbsp;</span>
+      </div>
+      <p class="foot-marquee__meta">
+        Silly Robots · a 6-week unplugged programming course for ages 5–7 · made for one very good class
+        <button type="button" class="foot-reset" data-reset-progress>start fresh — clear all stars</button>
+      </p>
+      <p class="visually-hidden">Vocabulary: instruction, program, bug, debug, loop, pattern.</p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .nav-pill {
+    position: fixed;
+    inset: var(--space-md) auto auto 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 0.45rem 0.6rem 0.45rem 1rem;
+    background: color-mix(in oklch, var(--color-paper) 80%, transparent);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 8px 24px -12px oklch(0% 0 0 / 0.18);
+    z-index: var(--z-sticky);
+    white-space: nowrap;
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  /* character moment: the little bot dot blinks, and grins when you hover the wordmark */
+  .wordmark__bot {
+    width: 22px;
+    height: 20px;
+    background: var(--color-accent);
+    border-radius: 8px 8px 6px 6px;
+    box-shadow: 0 2px 0 0 var(--color-accent-deep);
+    position: relative;
+    transition: transform var(--dur-card) var(--ease-spring);
+  }
+  .wordmark__bot::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 10px 0 0 var(--color-ink);
+    animation: bot-blink 4s infinite;
+  }
+  .wordmark__bot::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 7px;
+    width: 8px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--color-ink);
+  }
+  .wordmark:hover .wordmark__bot { transform: rotate(-8deg) scale(1.1); }
+  @keyframes bot-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  .nav-pill__links {
+    display: flex;
+    gap: var(--space-md);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-pill__links a {
+    color: var(--color-ink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: var(--text-sm);
+    padding: 0.35rem 0.2rem;
+  }
+  .nav-pill__links a:hover { color: var(--color-accent-2-deep); }
+
+  @media (max-width: 40rem) {
+    .nav-pill { gap: var(--space-sm); }
+    .nav-pill__links { gap: var(--space-sm); }
+  }
+
+  .foot-marquee {
+    overflow: hidden;
+    border-top: 3px solid var(--color-ink);
+    margin-top: var(--space-3xl);
+    background: var(--color-paper-2);
+  }
+  .foot-marquee__track {
+    display: flex;
+    white-space: nowrap;
+    padding-block: var(--space-md);
+    animation: foot-marquee 36s linear infinite;
+  }
+  .foot-marquee__track span {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--color-ink);
+  }
+  @keyframes foot-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .foot-marquee__meta {
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--color-ink-2);
+    text-align: center;
+    max-width: none;
+    margin: 0;
+    padding: var(--space-sm) var(--page-gutter) var(--space-lg);
+  }
+  .foot-reset {
+    display: inline-block;
+    margin-left: var(--space-sm);
+    border: 0;
+    background: none;
+    padding: 0.35rem 0.2rem;
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--color-accent-2-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .foot-reset:hover { color: var(--color-ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .foot-marquee__track { animation: none; }
+    .wordmark__bot::before { animation: none; }
+  }
+</style>
+
+<script>
+  // teacher tool: wipe saved lesson progress for this browser (new class, new start)
+  const resetBtn = document.querySelector('[data-reset-progress]');
+  if (resetBtn instanceof HTMLButtonElement) {
+    resetBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('silly-robots-progress');
+      } catch {
+        /* nothing saved anyway */
+      }
+      // hide any star badges visible on this page right away
+      document.querySelectorAll('.stage__done, [data-lesson-done]').forEach((el) => {
+        (el as HTMLElement).hidden = true;
+      });
+      const old = resetBtn.textContent;
+      resetBtn.textContent = 'all stars cleared!';
+      resetBtn.disabled = true;
+      setTimeout(() => {
+        resetBtn.textContent = old;
+        resetBtn.disabled = false;
+      }, 2000);
+    });
+  }
+</script>

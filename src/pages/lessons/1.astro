@@ -1,0 +1,94 @@
+---
+import Lesson from '../../layouts/Lesson.astro';
+import RobotMaze from '../../components/RobotMaze.astro';
+---
+
+<Lesson
+  n={1}
+  title="Computers are very silly"
+  goal="Instructions must be exact and in the right order — or the robot gets it hilariously wrong."
+  accent="pear"
+>
+  <section class="section">
+    <h2>Try it here: drive the robot</h2>
+    <p>
+      You&rsquo;re the programmer, and this robot does <em>exactly</em> what you say — nothing more, nothing
+      less. Press the buttons and drive it to the star. Careful: it will happily walk straight into a wall,
+      because that&rsquo;s what silly robots do.
+    </p>
+    <RobotMaze
+      id="maze-l1"
+      lesson={1}
+      mode="drive"
+      rows={4}
+      cols={4}
+      start={{ r: 3, c: 0, dir: 0 }}
+      treasure={{ r: 0, c: 3 }}
+      walls={[[1, 1], [2, 2]]}
+      intro="Press a button — the robot obeys right away!"
+    />
+    <p class="after-note">
+      Notice: <strong>Turn</strong> doesn&rsquo;t move the robot anywhere. It just spins on the spot. One
+      button, one <strong>instruction</strong>.
+    </p>
+  </section>
+
+  <section class="section--band band--pear">
+    <div>
+      <h2>The floor games <span class="mono-label">30–40 min, no screens</span></h2>
+      <ol class="steps">
+        <li>
+          <span class="mono-label">warm-up · 5 min</span>
+          <h3>Who has told someone how to do something?</h3>
+          <p>Talk about it. Then announce: today everyone becomes a <strong>programmer</strong> — a person who tells computers what to do.</p>
+        </li>
+        <li>
+          <span class="mono-label">main game · 15 min</span>
+          <h3>Program the teacher</h3>
+          <p>
+            You are a robot. The kids instruct you to do something simple — put on a jacket, stack three
+            blocks, make a pretend sandwich. Follow their words with absurd literalness: &ldquo;put arm in
+            sleeve&rdquo; means putting your arm in without holding the jacket, so it falls. Let them refine
+            the instructions until it works.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">pairs · 10 min</span>
+          <h3>Robot and programmer</h3>
+          <p>
+            In pairs: one child is the robot, one is the programmer. Guide the robot to touch the door and
+            come back. Only four commands allowed: <em>step forward, turn left, turn right, stop</em>.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">wrap-up · 5 min</span>
+          <h3>Why did the robot get confused?</h3>
+          <p>Introduce the word <strong>bug</strong> — a mistake in the instructions. It&rsquo;s normal, and fixing bugs is fun.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section lesson-close">
+    <div class="callout">
+      <p class="mono-label">a note for the teacher — not a score!</p>
+      <h2>What success looks like in class</h2>
+      <p>Kids laughing at the failures and rewording their instructions without being told to.</p>
+    </div>
+    <details class="teacher">
+      <summary>Teacher notes</summary>
+      <div class="teacher__body">
+        <ul>
+          <li>Be as literal as possible in Program the Teacher — the sillier your failures, the better the learning.</li>
+          <li>If pairs struggle, shrink the task: just &ldquo;walk to the wall and stop&rdquo;.</li>
+          <li>This robot game always works — if any later lesson flops, come back to it.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</Lesson>
+
+<style>
+  .after-note { margin-top: var(--space-md); color: var(--color-ink-2); }
+  .lesson-close { display: grid; gap: var(--space-lg); }
+</style>

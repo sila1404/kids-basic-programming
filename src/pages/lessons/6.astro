@@ -1,0 +1,91 @@
+---
+import Lesson from '../../layouts/Lesson.astro';
+import RobotMaze from '../../components/RobotMaze.astro';
+---
+
+<Lesson
+  n={6}
+  title="Programmer showcase"
+  goal="Put it all together: build a maze, program it, and show it off."
+  accent="pear"
+>
+  <section class="section">
+    <h2>Try it here: build your own maze</h2>
+    <p>
+      Now <em>you</em> are the maze maker. Press <strong>Build the maze</strong>, tap squares to add walls and
+      place the treasure, then press <strong>Done building</strong> and write a program that solves your own
+      maze. Then let a friend try it — can they program a path through <em>your</em> maze?
+    </p>
+    <RobotMaze
+      id="maze-l6"
+      lesson={6}
+      mode="program"
+      rows={5}
+      cols={5}
+      start={{ r: 4, c: 0, dir: 0 }}
+      treasure={null}
+      builder={true}
+      allowRepeat={true}
+      intro="Press “Build the maze” to start making your own!"
+    />
+  </section>
+
+  <section class="section--band band--pear">
+    <div>
+      <h2>The floor games <span class="mono-label">30–40 min, no screens</span></h2>
+      <ol class="steps">
+        <li>
+          <span class="mono-label">warm-up · 5 min</span>
+          <h3>Say all the words</h3>
+          <p><strong>Instruction. Program. Bug. Debug. Loop. Pattern.</strong> The class knows them all now.</p>
+        </li>
+        <li>
+          <span class="mono-label">build · 15 min</span>
+          <h3>Design your own maze</h3>
+          <p>
+            Each pair builds a maze on the grid — obstacles plus treasure — writes a working program for it,
+            and tests it themselves.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">showcase · 15 min</span>
+          <h3>The swap</h3>
+          <p>
+            Pairs swap mazes. Each pair must program a path through another pair&rsquo;s maze while the makers
+            watch. Applaud every successful run <em>and</em> every bug fixed.
+          </p>
+        </li>
+        <li>
+          <span class="mono-label">wrap-up · 5 min</span>
+          <h3>Junior Programmer certificates</h3>
+          <p>
+            Hand out certificates (hand-drawn is perfect). Tell them: &ldquo;You already know what real
+            programming is. Computers just do this faster.&rdquo;
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section lesson-close">
+    <div class="callout">
+      <p class="mono-label">a note for the teacher — not a score!</p>
+      <h2>What success looks like in class</h2>
+      <p>Kids explaining their programs to each other using the vocabulary.</p>
+    </div>
+    <details class="teacher">
+      <summary>Teacher notes</summary>
+      <div class="teacher__body">
+        <ul>
+          <li>Check each built maze is actually solvable before the swap — a quick finger-trace is enough.</li>
+          <li>Rotate who presents so quieter kids get their moment too.</li>
+          <li>What&rsquo;s next: ScratchJr (tablet) or Code.org Course A (any computer) — the ideas transfer directly.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</Lesson>
+
+<style>
+  .lesson-close { display: grid; gap: var(--space-lg); }
+</style>

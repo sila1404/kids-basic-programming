@@ -1,0 +1,275 @@
+---
+/**
+ * Loop dance machine (Lesson 4 warm-up, on screen).
+ * Kids build a move sequence — clap, stomp, jump — pick a repeat count,
+ * and watch the robot dance it while the loop notation is spelled out.
+ */
+---
+
+<div class="ldance" id="loop-dance">
+  <div class="ldance__stage">
+    <div class="ldance__bot" aria-hidden="true">
+      <div class="dbot">
+        <span class="dbot__hand dbot__hand--l"></span>
+        <span class="dbot__hand dbot__hand--r"></span>
+        <span class="dbot__foot dbot__foot--l"></span>
+        <span class="dbot__foot dbot__foot--r"></span>
+      </div>
+    </div>
+    <p class="ldance__notation" aria-live="polite"><span class="mono-label">the loop</span><br /><strong class="ldance__text">repeat 3×: …</strong></p>
+  </div>
+
+  <div class="ldance__panel">
+    <div class="ldance__moves" role="group" aria-label="Dance moves">
+      <button type="button" class="cmd" data-move="clap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 12 3.5 8.5M7 7 5 5M12 7l1-4M17 7l2-2M17 12l3.5-3.5"/><circle cx="12" cy="15" r="5.5"/></svg>
+        <span>Clap</span>
+      </button>
+      <button type="button" class="cmd" data-move="stomp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="m8 8 4 4 4-4"/><path d="M4 20h16"/></svg>
+        <span>Stomp</span>
+      </button>
+      <button type="button" class="cmd" data-move="jump">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="m8 16 4-4 4 4"/><path d="M4 4h16"/></svg>
+        <span>Jump</span>
+      </button>
+      <button type="button" class="ldance__count" data-count>3×</button>
+    </div>
+    <div class="ldance__seq" aria-label="Your dance sequence"></div>
+    <div class="ldance__actions">
+      <button type="button" class="btn btn--coral" data-play>Dance!</button>
+      <button type="button" class="btn btn--soft btn--sm" data-clear>Clear</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ldance {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-lg);
+    align-items: center;
+    background: var(--color-paper);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-lg);
+  }
+  @media (max-width: 48rem) {
+    .ldance { grid-template-columns: minmax(0, 1fr); }
+  }
+  .ldance__stage { text-align: center; }
+  .ldance__bot { display: grid; place-items: center; min-height: 9rem; }
+
+  .dbot {
+    width: 5.5rem;
+    height: 5.5rem;
+    background: var(--color-accent);
+    border-radius: 30% 30% 24% 24%;
+    box-shadow: 0 4px 0 0 var(--color-accent-deep);
+    position: relative;
+  }
+  .dbot::before {
+    content: '';
+    position: absolute;
+    top: 28%;
+    left: 26%;
+    width: 11%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 2.6em 0 0 var(--color-ink);
+    font-size: 0.09em;
+    animation: dbot-blink 4s infinite;
+  }
+  .dbot::after {
+    content: '';
+    position: absolute;
+    top: 55%;
+    left: 39%;
+    width: 22%;
+    height: 11%;
+    border-radius: 0 0 999px 999px;
+    background: var(--color-ink);
+  }
+  @keyframes dbot-blink {
+    0%, 91%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.15); }
+  }
+  .dbot__hand, .dbot__foot {
+    position: absolute;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--color-accent-deep);
+    transition: transform 200ms var(--ease-spring);
+  }
+  .dbot__hand--l { left: -1.2rem; top: 40%; }
+  .dbot__hand--r { right: -1.2rem; top: 40%; }
+  .dbot__foot--l { left: 22%; bottom: -1rem; }
+  .dbot__foot--r { right: 22%; bottom: -1rem; }
+
+  .dbot.do-clap .dbot__hand--l { transform: translate(1.6rem, -1.6rem); }
+  .dbot.do-clap .dbot__hand--r { transform: translate(-1.6rem, -1.6rem); }
+  .dbot.do-stomp { animation: dbot-stomp 420ms var(--ease-out); }
+  .dbot.do-stomp .dbot__foot--r { transform: translateY(-0.8rem); }
+  .dbot.do-jump { animation: dbot-jump 460ms var(--ease-spring); }
+  .dbot.do-jump .dbot__foot--l, .dbot.do-jump .dbot__foot--r { transform: translateY(0.5rem); }
+  @keyframes dbot-stomp {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(0.55rem) rotate(-3deg); }
+  }
+  @keyframes dbot-jump {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-1.6rem); }
+  }
+
+  .ldance__notation { margin: var(--space-md) 0 0; max-width: none; }
+  .ldance__text { font-family: var(--font-label); font-weight: 500; font-size: var(--text-md); }
+
+  .ldance__moves { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+  .cmd {
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    min-width: 64px;
+    min-height: 64px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 16px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--color-ink);
+    background: var(--tint-lavender);
+    box-shadow: 0 3px 0 0 var(--color-lavender-deep);
+    transition: transform var(--dur-press) var(--ease-press), box-shadow var(--dur-press) var(--ease-press);
+  }
+  .cmd:hover { transform: translateY(-2px); box-shadow: 0 5px 0 0 var(--color-lavender-deep); }
+  .cmd:active { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--color-lavender-deep); }
+  .cmd svg { width: 26px; height: 26px; }
+
+  .ldance__count {
+    min-width: 64px;
+    min-height: 64px;
+    border: 0;
+    border-radius: 16px;
+    cursor: pointer;
+    font-family: var(--font-label);
+    font-size: var(--text-lg);
+    color: var(--color-accent-3-deep);
+    background: var(--tint-coral);
+    box-shadow: 0 3px 0 0 var(--color-accent-3-deep);
+  }
+  .ldance__count:active { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--color-accent-3-deep); }
+
+  .ldance__seq {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    min-height: 3rem;
+    align-items: center;
+    background: var(--color-paper-2);
+    border-radius: 14px;
+    padding: var(--space-xs) var(--space-sm);
+    margin-bottom: var(--space-sm);
+    font-weight: 600;
+  }
+  .ldance__seq :global(.move-chip) {
+    background: var(--color-paper);
+    border: 2px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+  .ldance__seq :global(.move-chip.now) { border-color: var(--color-lavender-deep); background: var(--tint-lavender); }
+  .ldance__actions { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+</style>
+
+<script>
+  const root = document.getElementById('loop-dance');
+  if (root) {
+    const bot = root.querySelector('.dbot');
+    const seqEl = root.querySelector('.ldance__seq');
+    const text = root.querySelector('.ldance__text');
+    const countBtn = root.querySelector('[data-count]');
+    const playBtn = root.querySelector('[data-play]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seq = [];
+    let count = 3;
+    let playing = false;
+
+    const notate = () => {
+      text.textContent = seq.length ? `repeat ${count}×: ${seq.join(', ')}` : `repeat ${count}×: …`;
+    };
+
+    root.querySelectorAll('[data-move]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (playing || seq.length >= 6) return;
+        const move = b.dataset.move;
+        seq.push(move);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'move-chip';
+        chip.textContent = move;
+        chip.title = 'Tap to remove';
+        chip.addEventListener('click', () => {
+          if (playing) return;
+          const i = [...seqEl.children].indexOf(chip);
+          seq.splice(i, 1);
+          chip.remove();
+          notate();
+        });
+        seqEl.appendChild(chip);
+        notate();
+      })
+    );
+
+    countBtn.addEventListener('click', () => {
+      if (playing) return;
+      count = count >= 6 ? 2 : count + 1;
+      countBtn.textContent = `${count}×`;
+      notate();
+    });
+
+    root.querySelector('[data-clear]').addEventListener('click', () => {
+      if (playing) return;
+      seq = [];
+      seqEl.innerHTML = '';
+      notate();
+    });
+
+    const doMove = (move) =>
+      new Promise((res) => {
+        bot.classList.remove('do-clap', 'do-stomp', 'do-jump');
+        void bot.offsetWidth;
+        bot.classList.add(`do-${move}`);
+        setTimeout(() => {
+          bot.classList.remove(`do-${move}`);
+          setTimeout(res, reduced ? 60 : 140);
+        }, reduced ? 120 : 460);
+      });
+
+    playBtn.addEventListener('click', async () => {
+      if (playing || seq.length === 0) return;
+      playing = true;
+      playBtn.disabled = true;
+      const chips = [...seqEl.querySelectorAll('.move-chip')];
+      for (let round = 1; round <= count; round++) {
+        text.textContent = `repeat ${round} of ${count}: ${seq.join(', ')}`;
+        for (let i = 0; i < seq.length; i++) {
+          chips[i]?.classList.add('now');
+          await doMove(seq[i]);
+          chips[i]?.classList.remove('now');
+        }
+      }
+      notate();
+      playing = false;
+      playBtn.disabled = false;
+    });
+
+    notate();
+  }
+</script>
