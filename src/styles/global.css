@@ -218,45 +218,6 @@ a:hover { color: var(--color-ink); }
 .steps h3 { font-size: var(--text-md); margin-bottom: var(--space-2xs); }
 .steps .mono-label { display: block; margin-bottom: var(--space-2xs); }
 
-.callout {
-  background: var(--tint-mint);
-  border-radius: var(--radius-card);
-  padding: var(--space-lg);
-}
-.callout h2, .callout h3 { font-size: var(--text-md); margin-bottom: var(--space-2xs); }
-.callout p { margin: 0; }
-.callout .mono-label { margin-bottom: var(--space-xs); }
-
-.teacher {
-  border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-card);
-  padding: 0;
-  background: var(--color-paper);
-}
-.teacher summary {
-  cursor: pointer;
-  font-weight: 600;
-  padding: var(--space-md) var(--space-lg);
-  border-radius: var(--radius-card);
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: 44px;
-}
-.teacher summary::-webkit-details-marker { display: none; }
-.teacher summary::before {
-  content: '+';
-  font-family: var(--font-label);
-  font-size: var(--text-md);
-  color: var(--color-accent-2-deep);
-}
-.teacher[open] summary::before { content: '–'; }
-.teacher summary:hover { background: var(--color-paper-2); }
-.teacher__body { padding: 0 var(--space-lg) var(--space-lg); }
-.teacher__body ul { margin: 0; padding-left: 1.2rem; }
-.teacher__body li { margin-bottom: var(--space-xs); max-width: 62ch; }
-
 /* ---- star-burst micro-celebration ---- */
 .star-burst {
   position: absolute;

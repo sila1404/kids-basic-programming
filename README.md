@@ -12,12 +12,11 @@ patterns — through floor games in the classroom and interactive robots on scre
     project to introduce the lesson: the big idea, new word cards, questions for the class,
     arrow-card examples, and **live robot demos** (the class watches a program run card by
     card — including spot-the-bug demos where kids tap the wrong card to fix it) — with a
-    small "teacher says" script line under each slide, fullscreen mode, and arrow-key /
-    clicker navigation
+    "teacher says" script line under each slide (hidden by default), fullscreen mode, and
+    arrow-key / clicker navigation
   - an interactive robot activity (drive the robot, write arrow-card programs, hunt bugs,
     use the repeat card, plan through obstacles, build your own maze)
   - the full 30–40 minute floor-game plan (warm-up, main games, wrap-up)
-  - "what success looks like in class" and collapsible teacher notes
 - **Playground** — free play with everything unlocked (big maze, repeat card, maze builder)
 - **Progress stars** — when the robot reaches the star on a lesson's maze, that lesson is
   marked done (saved per browser). A quiet *"start fresh — clear all stars"* button in the
