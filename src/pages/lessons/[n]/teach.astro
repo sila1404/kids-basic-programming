@@ -1,0 +1,61 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SlideDeck from '../../../components/SlideDeck.astro';
+import { decks } from '../../../data/slides';
+
+export function getStaticPaths() {
+  return decks.map((deck) => ({ params: { n: String(deck.n) }, props: { deck } }));
+}
+
+const { deck } = Astro.props;
+const num = String(deck.n).padStart(2, '0');
+---
+
+<Base
+  title={`Teach Lesson ${deck.n} — ${deck.title} · Silly Robots`}
+  description={`Classroom slides for Lesson ${deck.n} of the Silly Robots course: ${deck.tagline}`}
+>
+  <header class={`teach-hero band--${deck.accent}`}>
+    <div class="teach-hero__inner">
+      <p class="mono-label">lesson {num} · teach it · slides for the class</p>
+      <h1>{deck.title}</h1>
+      <p class="teach-hero__tagline">{deck.tagline}</p>
+    </div>
+  </header>
+
+  <section class="section teach-deck">
+    <SlideDeck deck={deck} />
+  </section>
+
+  <nav class="teach-nav section" aria-label="After the slides">
+    <a class="btn btn--soft" href={`/lessons/${deck.n}/`}>← Lesson {deck.n} overview</a>
+    <a class="btn" href={`/lessons/${deck.n}/`}>Now play: floor games &amp; robot →</a>
+  </nav>
+</Base>
+
+<style>
+  .teach-hero {
+    padding-block: var(--space-3xl) var(--space-xl);
+  }
+  .teach-hero__inner {
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+  .teach-hero h1 { font-size: var(--text-display-s); margin-bottom: var(--space-xs); }
+  .teach-hero__tagline {
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--color-ink-2);
+    margin: 0;
+  }
+  .teach-hero .mono-label { display: block; margin-bottom: var(--space-xs); }
+  .teach-deck { padding-block: var(--space-xl); }
+  .teach-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    padding-block: var(--space-md) var(--space-xl);
+  }
+</style>

@@ -1,0 +1,884 @@
+---
+import type { Deck } from '../data/slides';
+
+interface Props {
+  deck: Deck;
+}
+
+const { deck } = Astro.props;
+const { slides, accent, n } = deck;
+const num = String(n).padStart(2, '0');
+
+const GLYPH: Record<string, string> = { F: '↑', L: '←', R: '→' };
+const STAR_PATH =
+  'M12 1.5c.9 4.9 2.4 6.6 8.6 8.1-6.2 2.4-7.5 4-8.6 10.4-1.1-6.4-2.4-8-8.6-10.4C9.6 8.1 11.1 6.4 12 1.5Z';
+---
+
+<div class="deck" data-deck>
+  <div class={`deck__stage band--${accent}`} aria-live="polite">
+    {
+      slides.map((s, i) => (
+        <section
+          class="slide"
+          data-slide
+          data-say={s.say}
+          hidden={i !== 0}
+          aria-label={`Slide ${i + 1} of ${slides.length}`}
+        >
+          {s.kind === 'title' && (
+            <>
+              <p class="mono-label">lesson {num} · week {n} of 6</p>
+              <h2 class="slide__title">{s.title}</h2>
+              {s.sub && <p class="slide__sub">{s.sub}</p>}
+            </>
+          )}
+          {s.kind === 'big' && (
+            <>
+              {s.emoji && (
+                <span class="slide__emoji" aria-hidden="true">
+                  {s.emoji}
+                </span>
+              )}
+              <p class="slide__big">{s.text}</p>
+              {s.sub && <p class="slide__sub">{s.sub}</p>}
+            </>
+          )}
+          {s.kind === 'ask' && (
+            <>
+              <span class="slide__chip">question for the class!</span>
+              <p class="slide__big">{s.question}</p>
+              {s.sub && <p class="slide__sub">{s.sub}</p>}
+            </>
+          )}
+          {s.kind === 'vocab' && (
+            <>
+              <span class="slide__chip slide__chip--coral">new word!</span>
+              <span class="slide__emoji" aria-hidden="true">
+                {s.emoji}
+              </span>
+              <p class="slide__word">{s.word}</p>
+              <p class="slide__sub">{s.means}</p>
+            </>
+          )}
+          {s.kind === 'cards' && (
+            <>
+              <div class="slide__cards">
+                {s.cards.map((c) =>
+                  typeof c === 'string' ? (
+                    <span class="acard">{c}</span>
+                  ) : (
+                    <span class="loopbox">
+                      <span class="loopbox__label">repeat ×{c.repeat}</span>
+                      <span class="loopbox__row">
+                        {c.of.map((g) => (
+                          <span class="acard acard--sm">{g}</span>
+                        ))}
+                      </span>
+                    </span>
+                  )
+                )}
+              </div>
+              <p class="slide__sub slide__caption">{s.caption}</p>
+            </>
+          )}
+          {s.kind === 'demo' && (
+            <>
+              <div
+                class="demo"
+                data-demo
+                data-democfg={JSON.stringify({
+                  rows: s.rows,
+                  cols: s.cols,
+                  start: s.start,
+                  treasure: s.treasure ?? null,
+                  walls: s.walls ?? [],
+                  bug: s.bug ?? null,
+                  doneMsg: s.doneMsg ?? '',
+                })}
+                style={`--cell:${s.rows >= 6 ? 'clamp(1.5rem, 4vw, 2.4rem)' : 'clamp(2.1rem, 5.5vw, 3.2rem)'}`}
+              >
+                <div
+                  class="demo__grid"
+                  role="img"
+                  aria-label="Robot demo grid"
+                  style={`grid-template-columns: repeat(${s.cols}, var(--cell));`}
+                >
+                  {Array.from({ length: s.rows * s.cols }, (_, k) => {
+                    const r = Math.floor(k / s.cols);
+                    const c = k % s.cols;
+                    const wall = (s.walls ?? []).some(([wr, wc]) => wr === r && wc === c);
+                    const star = s.treasure && s.treasure.r === r && s.treasure.c === c;
+                    return (
+                      <div class={`dcell${(r + c) % 2 ? ' dcell--alt' : ''}${wall ? ' dcell--wall' : ''}`}>
+                        {star && (
+                          <svg class="dstar" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d={STAR_PATH} />
+                          </svg>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <div
+                    class="dseat"
+                    data-seat
+                    style={`width: calc((100% - 12px - ${(s.cols - 1) * 4}px) / ${s.cols}); height: calc((100% - 12px - ${(s.rows - 1) * 4}px) / ${s.rows}); transform: translate(calc(${s.start.c} * (100% + 4px)), calc(${s.start.r} * (100% + 4px))) rotate(${s.start.dir * 90}deg);`}
+                  >
+                    <div class="dbot" data-bot>
+                      <span class="dbot__hat" />
+                    </div>
+                  </div>
+                </div>
+                <div class="demo__side">
+                  <div class="demo__prog" data-prog>
+                    {s.program.map((item, pi) =>
+                      typeof item === 'string' ? (
+                        <button
+                          type="button"
+                          class="dcard"
+                          data-card
+                          data-op={item}
+                          data-i={pi}
+                          aria-label={`Arrow card ${pi + 1}`}
+                        >
+                          {GLYPH[item]}
+                        </button>
+                      ) : (
+                        <span class="dloop" data-loop data-n={item.repeat}>
+                          <span class="dloop__n">×{item.repeat}</span>
+                          {item.of.map((op) => (
+                            <button type="button" class="dcard dcard--sm" data-card data-op={op} tabindex="-1">
+                              {GLYPH[op]}
+                            </button>
+                          ))}
+                          <span class="dloop__iter" data-iter />
+                        </span>
+                      )
+                    )}
+                  </div>
+                  <button type="button" class="btn" data-play>
+                    ▶ Watch the robot
+                  </button>
+                  <p class="demo__msg" data-msg role="status" aria-live="polite" />
+                </div>
+              </div>
+              <p class="slide__sub slide__caption">{s.caption}</p>
+            </>
+          )}
+          {s.kind === 'words' && (
+            <>
+              <p class="slide__big">Our six programmer words!</p>
+              <div class="slide__words">
+                {s.words.map((w) => (
+                  <span class="wordcard">
+                    <span class="wordcard__emoji" aria-hidden="true">
+                      {w.emoji}
+                    </span>
+                    {w.word}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+          {s.kind === 'end' && (
+            <>
+              <span class="slide__chip slide__chip--coral">now: play time!</span>
+              {s.emoji && (
+                <span class="slide__emoji" aria-hidden="true">
+                  {s.emoji}
+                </span>
+              )}
+              <p class="slide__big">{s.text}</p>
+              {s.sub && <p class="slide__sub">{s.sub}</p>}
+            </>
+          )}
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="deck__script" data-script-wrap hidden>
+    <span class="mono-label">teacher says</span>
+    <p data-script>{slides[0].say}</p>
+  </div>
+
+  <div class="deck__bar">
+    <button type="button" class="btn btn--soft" data-prev disabled>← Back</button>
+    <div class="deck__mid">
+      <span class="mono-label" data-count>1 / {slides.length}</span>
+      <div class="deck__track" aria-hidden="true"><span class="deck__fill" data-fill></span></div>
+    </div>
+    <button type="button" class="btn btn--soft btn--sm" data-script-toggle>show script</button>
+    <button type="button" class="btn btn--soft btn--sm" data-fullscreen>⛶ fullscreen</button>
+    <button type="button" class="btn" data-next>Next →</button>
+  </div>
+</div>
+
+<style>
+  .deck {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-paper);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .deck__stage {
+    display: grid;
+    min-height: clamp(24rem, 62vh, 36rem);
+  }
+  .slide {
+    grid-area: 1 / 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: var(--space-md);
+    padding: var(--space-xl) var(--page-gutter);
+    animation: slide-in var(--dur-step) var(--ease-snap);
+  }
+  .slide[hidden] { display: none; }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide__title {
+    font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+    margin: 0;
+    max-width: 18ch;
+  }
+  .slide__big {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    font-size: clamp(1.7rem, 4vw, 3.1rem);
+    max-width: 22ch;
+    margin: 0;
+  }
+  .slide__sub {
+    font-size: clamp(1.05rem, 2vw, 1.55rem);
+    font-weight: 500;
+    color: var(--color-ink-2);
+    max-width: 40ch;
+    margin: 0;
+  }
+  .slide__emoji {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    line-height: 1;
+    user-select: none;
+  }
+  .slide__word {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    font-size: clamp(2.6rem, 8vw, 6rem);
+    margin: 0;
+  }
+  .slide__chip {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--color-paper);
+    color: var(--color-accent-2-deep);
+    border-radius: var(--radius-pill);
+    padding: 0.4rem 0.9rem;
+  }
+  .slide__chip--coral { color: var(--color-accent-3-deep); }
+
+  /* arrow cards — chunky toy physics, like the rest of the site */
+  .slide__cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .acard {
+    display: grid;
+    place-items: center;
+    width: clamp(3.4rem, 7vw, 5.2rem);
+    aspect-ratio: 3 / 4;
+    background: var(--color-paper);
+    border-radius: var(--radius-input);
+    box-shadow: 0 3px 0 0 var(--color-rule), 0 10px 18px -12px oklch(20% 0.012 250 / 0.3);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+    user-select: none;
+  }
+  .acard--sm { width: clamp(2.6rem, 5vw, 3.8rem); font-size: clamp(1.2rem, 2.6vw, 2rem); }
+  .loopbox {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+    border: 3px dashed var(--color-accent-3);
+    border-radius: var(--radius-card);
+  }
+  .loopbox__label {
+    font-family: var(--font-label);
+    font-size: clamp(0.8rem, 1.6vw, 1.1rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-accent-3-deep);
+  }
+  .loopbox__row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); }
+  .slide__caption { font-weight: 600; color: var(--color-ink); }
+
+  /* six-words recap grid */
+  .slide__words {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .wordcard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+    background: var(--color-paper);
+    border-radius: var(--radius-input);
+    box-shadow: 0 3px 0 0 var(--color-rule);
+    padding: var(--space-sm) var(--space-md);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.8vw, 1.4rem);
+  }
+  .wordcard__emoji { font-size: clamp(1.6rem, 3.5vw, 2.6rem); line-height: 1; }
+  @media (max-width: 40rem) {
+    .slide__words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* live robot demo — same character as the lesson mazes */
+  .demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+  }
+  .demo__grid {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding: 6px;
+    background: var(--color-paper);
+    border-radius: 14px;
+    box-shadow: 0 3px 0 0 var(--color-rule);
+  }
+  .dcell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: var(--color-paper);
+    display: grid;
+    place-items: center;
+  }
+  .dcell--alt { background: var(--color-paper-2); }
+  .dcell--wall {
+    background: var(--color-ink);
+    background-image: repeating-linear-gradient(
+      45deg,
+      oklch(30% 0.02 250) 0 6px,
+      oklch(20% 0.012 250) 6px 12px
+    );
+  }
+  .dstar {
+    width: 62%;
+    height: 62%;
+    color: var(--color-accent-3);
+    animation: dstar-twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes dstar-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.14) rotate(8deg); }
+  }
+  .dseat {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: var(--z-raised);
+    pointer-events: none;
+    transition: transform var(--dur-step) var(--ease-in-out);
+  }
+  .dseat.no-anim { transition: none; }
+  .dbot {
+    position: absolute;
+    inset: 12%;
+    background: var(--color-accent);
+    border-radius: 30% 30% 24% 24%;
+    box-shadow: 0 3px 0 0 var(--color-accent-deep);
+  }
+  .dbot::before {
+    /* eyes near the top = the way it's facing */
+    content: '';
+    position: absolute;
+    top: 26%;
+    left: 24%;
+    width: 13%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 2.4em 0 0 var(--color-ink);
+    font-size: 0.1em;
+    animation: dbot-blink 4s infinite;
+  }
+  .dbot::after {
+    /* smile */
+    content: '';
+    position: absolute;
+    top: 52%;
+    left: 38%;
+    width: 24%;
+    height: 12%;
+    border-radius: 0 0 999px 999px;
+    background: var(--color-ink);
+  }
+  .dbot__hat {
+    position: absolute;
+    top: -14%;
+    left: 50%;
+    width: 18%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: var(--color-accent-3);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  @keyframes dbot-blink {
+    0%, 91%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.15); }
+  }
+  .dbot.bump { animation: dbot-bump 450ms var(--ease-out); }
+  @keyframes dbot-bump {
+    0% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-8%) rotate(-7deg); }
+    60% { transform: translateY(2%) rotate(5deg); }
+    100% { transform: translateY(0) rotate(0); }
+  }
+  .dbot.happy { animation: dbot-happy 700ms var(--ease-spring); }
+  @keyframes dbot-happy {
+    0%, 100% { transform: scale(1); }
+    35% { transform: scale(1.18) rotate(-5deg); }
+    70% { transform: scale(1.08) rotate(4deg); }
+  }
+
+  .demo__side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    max-width: 24rem;
+  }
+  .demo__prog {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .dcard {
+    display: grid;
+    place-items: center;
+    width: clamp(2.5rem, 4.5vw, 3.4rem);
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    background: var(--color-paper);
+    border: 2px solid var(--color-rule);
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+    color: var(--color-ink);
+    cursor: default;
+    transition: transform var(--dur-press) var(--ease-press), border-color 120ms, background-color 120ms;
+  }
+  .dcard--sm { width: clamp(2.1rem, 3.6vw, 2.9rem); }
+  .dcard.now {
+    border-color: var(--color-accent-deep);
+    background: var(--tint-pear);
+    transform: scale(1.12);
+  }
+  .dcard.is-fixed {
+    border-color: var(--color-mint-deep);
+    background: var(--tint-mint);
+  }
+  .dcard.shake { animation: dcard-shake 350ms var(--ease-out); }
+  @keyframes dcard-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .demo--hunt .dcard[data-i] { cursor: pointer; }
+  .demo--hunt .dcard[data-i]:hover {
+    border-color: var(--color-accent-3);
+    transform: translateY(-2px);
+  }
+  .dloop {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: 6px;
+    border: 3px dashed var(--color-accent-3);
+    border-radius: 14px;
+  }
+  .dloop__n {
+    display: grid;
+    place-items: center;
+    min-width: 2.4rem;
+    min-height: 2.4rem;
+    border-radius: 8px;
+    background: var(--tint-coral);
+    color: var(--color-accent-3-deep);
+    font-family: var(--font-label);
+    font-weight: 500;
+  }
+  .dloop__iter {
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--color-accent-3-deep);
+    min-width: 3ch;
+  }
+  .demo__msg {
+    min-height: 2.4em;
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(1rem, 1.8vw, 1.35rem);
+    line-height: 1.35;
+    max-width: 26ch;
+  }
+
+  /* teacher script strip */
+  .deck__script {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--color-paper-2);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+  .deck__script[hidden] { display: none; }
+  .deck__script .mono-label { flex-shrink: 0; }
+  .deck__script p {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+    max-width: none;
+  }
+
+  /* control bar */
+  .deck__bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+  .deck__mid {
+    flex: 1;
+    min-width: 7rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .deck__track {
+    flex: 1;
+    height: 8px;
+    background: var(--color-paper-3);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+  .deck__fill {
+    display: block;
+    height: 100%;
+    width: 10%;
+    background: var(--color-accent-2);
+    border-radius: var(--radius-pill);
+    transition: width var(--dur-step) var(--ease-snap);
+  }
+
+  /* projecting: the deck fills the whole screen */
+  .deck:fullscreen {
+    border-radius: 0;
+    height: 100%;
+  }
+  .deck:fullscreen .deck__stage { min-height: 0; flex: 1; }
+
+  @media (max-width: 40rem) {
+    .deck__stage { min-height: 20rem; }
+    .deck__bar { justify-content: center; }
+    .deck__mid { flex-basis: 100%; order: -1; }
+  }
+</style>
+
+<script>
+  // ---- live robot demos on slides ----
+  const GLYPH: Record<string, string> = { F: '↑', L: '←', R: '→' };
+  const DELTA = [
+    [-1, 0],
+    [0, 1],
+    [1, 0],
+    [0, -1],
+  ];
+  const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  class SlideDemo {
+    root: HTMLElement;
+    cfg: any;
+    seat: HTMLElement;
+    bot: HTMLElement;
+    prog: HTMLElement;
+    play: HTMLButtonElement;
+    msg: HTMLElement;
+    walls: string[];
+    r = 0;
+    c = 0;
+    dir = 0;
+    angle = 0;
+    running = false;
+    hunting = false;
+    bugFixed = false;
+
+    constructor(root: HTMLElement) {
+      this.root = root;
+      this.cfg = JSON.parse(root.dataset.democfg || '{}');
+      this.seat = root.querySelector('[data-seat]') as HTMLElement;
+      this.bot = root.querySelector('[data-bot]') as HTMLElement;
+      this.prog = root.querySelector('[data-prog]') as HTMLElement;
+      this.play = root.querySelector('[data-play]') as HTMLButtonElement;
+      this.msg = root.querySelector('[data-msg]') as HTMLElement;
+      this.walls = (this.cfg.walls || []).map(([r, c]: [number, number]) => `${r},${c}`);
+      this.play.addEventListener('click', () => this.run());
+      root.querySelectorAll('[data-card][data-i]').forEach((card) => {
+        card.addEventListener('click', () => this.tapCard(card as HTMLElement));
+      });
+    }
+
+    setMsg(text: string, tone?: string) {
+      this.msg.textContent = text;
+      this.msg.style.color =
+        tone === 'bad'
+          ? 'var(--color-accent-3-deep)'
+          : tone === 'good'
+            ? 'var(--color-mint-deep)'
+            : 'var(--color-ink)';
+    }
+
+    placeRobot() {
+      this.seat.style.transform = `translate(calc(${this.c} * (100% + 4px)), calc(${this.r} * (100% + 4px))) rotate(${this.angle}deg)`;
+    }
+
+    resetRobot() {
+      const s = this.cfg.start;
+      this.r = s.r;
+      this.c = s.c;
+      this.dir = s.dir;
+      this.angle = s.dir * 90;
+      this.seat.classList.add('no-anim');
+      this.placeRobot();
+      requestAnimationFrame(() => this.seat.classList.remove('no-anim'));
+    }
+
+    steps() {
+      const out: { op: string; el: HTMLElement; iterEl?: HTMLElement; i?: number; n?: number }[] = [];
+      for (const el of this.prog.children) {
+        if (el.matches('[data-card]')) {
+          out.push({ op: (el as HTMLElement).dataset.op || 'F', el: el as HTMLElement });
+        } else if (el.matches('[data-loop]')) {
+          const n = Number((el as HTMLElement).dataset.n);
+          const cards = [...el.querySelectorAll('[data-card]')] as HTMLElement[];
+          const iterEl = el.querySelector('[data-iter]') as HTMLElement;
+          for (let i = 1; i <= n; i++) {
+            for (const card of cards) out.push({ op: card.dataset.op || 'F', el: card, iterEl, i, n });
+          }
+        }
+      }
+      return out;
+    }
+
+    async doOp(op: string) {
+      if (op === 'L' || op === 'R') {
+        this.dir = (this.dir + (op === 'L' ? 3 : 1)) % 4;
+        this.angle += op === 'L' ? -90 : 90;
+        this.placeRobot();
+        await sleep(reduced ? 120 : 400);
+        return 'ok';
+      }
+      const [dr, dc] = DELTA[this.dir];
+      const nr = this.r + dr;
+      const nc = this.c + dc;
+      const blocked =
+        nr < 0 || nc < 0 || nr >= this.cfg.rows || nc >= this.cfg.cols || this.walls.includes(`${nr},${nc}`);
+      if (blocked) {
+        this.bot.classList.remove('bump');
+        void this.bot.offsetWidth;
+        this.bot.classList.add('bump');
+        return 'bump';
+      }
+      this.r = nr;
+      this.c = nc;
+      this.placeRobot();
+      await sleep(reduced ? 120 : 420);
+      const t = this.cfg.treasure;
+      if (t && t.r === this.r && t.c === this.c) return 'win';
+      return 'ok';
+    }
+
+    happy() {
+      this.bot.classList.remove('happy');
+      void this.bot.offsetWidth;
+      this.bot.classList.add('happy');
+      if (!reduced) {
+        const rect = this.seat.getBoundingClientRect();
+        for (let i = 0; i < 5; i++) {
+          const star = document.createElement('span');
+          star.className = 'star-burst';
+          star.style.position = 'absolute';
+          star.style.left = `${rect.left + rect.width / 2 - 14 + (Math.random() * 60 - 30)}px`;
+          star.style.top = `${rect.top + rect.height / 2 - 14 + (Math.random() * 60 - 30) + window.scrollY}px`;
+          document.body.appendChild(star);
+          setTimeout(() => star.remove(), 500);
+        }
+      }
+    }
+
+    async run() {
+      if (this.running) return;
+      this.running = true;
+      this.play.disabled = true;
+      this.resetRobot();
+      this.setMsg('');
+      await sleep(reduced ? 150 : 450);
+      let result = 'done';
+      for (const step of this.steps()) {
+        step.el.classList.add('now');
+        if (step.iterEl) step.iterEl.textContent = `${step.i}/${step.n}`;
+        const out = await this.doOp(step.op);
+        step.el.classList.remove('now');
+        if (out === 'bump') {
+          result = 'bump';
+          break;
+        }
+        if (out === 'win') {
+          result = 'win';
+          break;
+        }
+      }
+      this.prog.querySelectorAll('[data-iter]').forEach((el) => (el.textContent = ''));
+      this.running = false;
+      this.play.disabled = false;
+      this.play.textContent = '▶ Watch again';
+      if (result === 'win') {
+        this.happy();
+        this.setMsg('⭐ The robot found the star!', 'good');
+      } else if (result === 'bump') {
+        this.setMsg('BONK! The robot can’t walk there. That’s a bug! 🐛', 'bad');
+        this.maybeHunt();
+      } else if (this.cfg.treasure) {
+        this.setMsg('The program finished… but no star. That’s a bug! 🐛', 'bad');
+        this.maybeHunt();
+      } else {
+        this.happy();
+        this.setMsg(this.cfg.doneMsg || 'The program finished!', 'good');
+      }
+    }
+
+    maybeHunt() {
+      if (this.cfg.bug && !this.bugFixed) {
+        this.hunting = true;
+        this.root.classList.add('demo--hunt');
+        this.setMsg('There’s a bug! 🐛 Tap the card that is wrong.', 'bad');
+      }
+    }
+
+    tapCard(card: HTMLElement) {
+      if (!this.hunting || this.running) return;
+      if (Number(card.dataset.i) === this.cfg.bug.index) {
+        card.dataset.op = this.cfg.bug.fix;
+        card.textContent = GLYPH[this.cfg.bug.fix];
+        card.classList.add('is-fixed');
+        this.hunting = false;
+        this.bugFixed = true;
+        this.root.classList.remove('demo--hunt');
+        this.setMsg('You fixed the bug! Press ▶ and watch it again.', 'good');
+      } else {
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        this.setMsg('Hmm, not that one — look again!');
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-demo]').forEach((el) => {
+    if (el instanceof HTMLElement) new SlideDemo(el);
+  });
+
+  document.querySelectorAll('[data-deck]').forEach((deckEl) => {
+    if (!(deckEl instanceof HTMLElement)) return;
+    const slides = [...deckEl.querySelectorAll('[data-slide]')] as HTMLElement[];
+    const prev = deckEl.querySelector('[data-prev]') as HTMLButtonElement | null;
+    const next = deckEl.querySelector('[data-next]') as HTMLButtonElement | null;
+    const count = deckEl.querySelector('[data-count]');
+    const fill = deckEl.querySelector('[data-fill]') as HTMLElement | null;
+    const script = deckEl.querySelector('[data-script]');
+    const scriptWrap = deckEl.querySelector('[data-script-wrap]') as HTMLElement | null;
+    const scriptToggle = deckEl.querySelector('[data-script-toggle]') as HTMLButtonElement | null;
+    const fsBtn = deckEl.querySelector('[data-fullscreen]') as HTMLButtonElement | null;
+    if (!slides.length || !prev || !next) return;
+
+    let i = 0;
+    const show = (to: number) => {
+      i = Math.max(0, Math.min(slides.length - 1, to));
+      slides.forEach((s, j) => (s.hidden = j !== i));
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+      if (count) count.textContent = `${i + 1} / ${slides.length}`;
+      if (fill) fill.style.width = `${((i + 1) / slides.length) * 100}%`;
+      if (script) script.textContent = slides[i].dataset.say || '';
+    };
+    show(0);
+
+    prev.addEventListener('click', () => show(i - 1));
+    next.addEventListener('click', () => show(i + 1));
+
+    // arrow keys + presentation clickers (clickers send PageUp/PageDown)
+    document.addEventListener('keydown', (e) => {
+      const onControl =
+        e.target instanceof HTMLElement && e.target.closest('button, a, input, textarea, select');
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !onControl)) {
+        e.preventDefault();
+        show(i + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        show(i - 1);
+      }
+    });
+
+    if (scriptToggle && scriptWrap) {
+      scriptToggle.addEventListener('click', () => {
+        scriptWrap.hidden = !scriptWrap.hidden;
+        scriptToggle.textContent = scriptWrap.hidden ? 'show script' : 'hide script';
+      });
+    }
+
+    if (fsBtn) {
+      fsBtn.addEventListener('click', () => {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else {
+          deckEl.requestFullscreen?.().catch(() => {});
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        fsBtn.textContent = document.fullscreenElement === deckEl ? '⛶ exit' : '⛶ fullscreen';
+      });
+    }
+  });
+</script>

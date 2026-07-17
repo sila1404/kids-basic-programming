@@ -8,6 +8,12 @@ patterns — through floor games in the classroom and interactive robots on scre
 
 - **Home page** — the six-week journey, the six vocabulary words, and notes for the grown-up
 - **Lessons 1–6** — each with:
+  - a **"Teach it" slideshow** (`/lessons/n/teach/`) — big kid-facing slides the teacher can
+    project to introduce the lesson: the big idea, new word cards, questions for the class,
+    arrow-card examples, and **live robot demos** (the class watches a program run card by
+    card — including spot-the-bug demos where kids tap the wrong card to fix it) — with a
+    small "teacher says" script line under each slide, fullscreen mode, and arrow-key /
+    clicker navigation
   - an interactive robot activity (drive the robot, write arrow-card programs, hunt bugs,
     use the repeat card, plan through obstacles, build your own maze)
   - the full 30–40 minute floor-game plan (warm-up, main games, wrap-up)

@@ -22,6 +22,9 @@ const next = n < 6 ? `/lessons/${n + 1}/` : null;
         <p class="mono-label">lesson {num} · week {n} of 6</p>
         <h1>{title}</h1>
         <p class="lesson-hero__goal">{goal}</p>
+        <p class="lesson-hero__actions">
+          <a class="btn btn--soft btn--sm" href={`/lessons/${n}/teach/`}>Start here: teach it with slides →</a>
+        </p>
         <p class="lesson-hero__done" data-lesson-done={n} hidden>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5c.9 4.9 2.4 6.6 8.6 8.1-6.2 2.4-7.5 4-8.6 10.4-1.1-6.4-2.4-8-8.6-10.4C9.6 8.1 11.1 6.4 12 1.5Z"/></svg>
           You beat this maze!
@@ -72,6 +75,7 @@ const next = n < 6 ? `/lessons/${n + 1}/` : null;
     color: var(--color-ink-2);
     margin: 0;
   }
+  .lesson-hero__actions { margin: var(--space-md) 0 0; }
   @media (max-width: 40rem) {
     .lesson-hero { padding-block: var(--space-2xl) var(--space-xl); }
     .lesson-hero__inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
