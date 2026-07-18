@@ -4,13 +4,21 @@
  * A bead pattern is shown with one missing — kids tap the bead that comes next,
  * then the pattern is read back as a loop.
  */
+import { patternUI, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const T = patternUI[locale];
 ---
 
-<div class="pgame" id="pattern-game">
-  <p class="mono-label pgame__round">pattern 1 of 5</p>
-  <div class="pgame__beads" aria-label="The pattern so far"></div>
-  <p class="pgame__q">Which bead comes next?</p>
-  <div class="pgame__choices" role="group" aria-label="Pick the next bead"></div>
+<div class="pgame" id="pattern-game" data-i18n={JSON.stringify(T.runtime)}>
+  <p class="mono-label pgame__round"></p>
+  <div class="pgame__beads"></div>
+  <p class="pgame__q"></p>
+  <div class="pgame__choices" role="group"></div>
   <p class="pgame__msg" role="status" aria-live="polite"></p>
 </div>
 
@@ -98,7 +106,8 @@
       { unit: ['cyan', 'pear', 'mint'], shown: 7 },
       { unit: ['coral', 'coral', 'cyan', 'pear'], shown: 9 },
     ];
-    const NAMES = { pear: 'yellow', cyan: 'blue', coral: 'red', mint: 'green' };
+    const S = JSON.parse(root.dataset.i18n || '{}');
+    const NAMES = S.colors;
     const beadsEl = root.querySelector('.pgame__beads');
     const choicesEl = root.querySelector('.pgame__choices');
     const roundEl = root.querySelector('.pgame__round');
@@ -109,8 +118,8 @@
 
     const render = () => {
       const { unit, shown } = ROUNDS[round];
-      roundEl.textContent = `pattern ${round + 1} of 5`;
-      qEl.textContent = 'Which bead comes next?';
+      roundEl.textContent = S.round.replace('{i}', round + 1);
+      qEl.textContent = S.q;
       beadsEl.innerHTML = '';
       for (let i = 0; i < shown; i++) {
         const b = document.createElement('span');
@@ -129,7 +138,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'bead-btn';
-        btn.setAttribute('aria-label', `${NAMES[color]} bead`);
+        btn.setAttribute('aria-label', S.beadAria.replace('{color}', NAMES[color]));
         btn.innerHTML = `<span class="bead bead--${color}"></span>`;
         btn.addEventListener('click', () => {
           if (locked) return;
@@ -137,7 +146,7 @@
             locked = true;
             gap.className = `bead bead--${answer}`;
             const loop = unit.map((c) => NAMES[c]).join(', ');
-            msgEl.innerHTML = `Yes! Said as a loop, that’s <code>repeat forever: ${loop}</code>`;
+            msgEl.innerHTML = `${S.yes} <code>${S.forever}: ${loop}</code>`;
             const rect = btn.getBoundingClientRect();
             const star = document.createElement('span');
             star.className = 'star-burst';
@@ -155,15 +164,15 @@
               } else {
                 beadsEl.innerHTML = '';
                 choicesEl.innerHTML = '';
-                qEl.textContent = 'All five patterns spotted!';
-                msgEl.textContent = 'You’re a pattern spotter — patterns are loops your eyes can see.';
-                roundEl.textContent = 'done!';
+                qEl.textContent = S.allDone;
+                msgEl.textContent = S.spotter;
+                roundEl.textContent = S.done;
               }
             }, 2200);
           } else {
             btn.classList.add('wrong');
             setTimeout(() => btn.classList.remove('wrong'), 400);
-            msgEl.textContent = 'Not quite — say the pattern out loud and try again!';
+            msgEl.textContent = S.wrong;
           }
         });
         choicesEl.appendChild(btn);

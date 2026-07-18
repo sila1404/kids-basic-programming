@@ -1,33 +1,39 @@
 ---
 import Base from './Base.astro';
+import { lessonUI, localePath, type Locale } from '../i18n/ui';
 
 interface Props {
   n: number;
   title: string;
   goal: string;
   accent?: 'pear' | 'cyan' | 'coral' | 'mint' | 'lavender';
+  locale?: Locale;
 }
 
-const { n, title, goal, accent = 'pear' } = Astro.props;
+const { n, title, goal, accent = 'pear', locale = 'en' } = Astro.props;
+const T = lessonUI[locale];
+const p = (path: string) => localePath(locale, path);
 const num = String(n).padStart(2, '0');
-const prev = n > 1 ? `/lessons/${n - 1}/` : null;
-const next = n < 6 ? `/lessons/${n + 1}/` : null;
+const prev = n > 1 ? p(`/lessons/${n - 1}/`) : null;
+const next = n < 6 ? p(`/lessons/${n + 1}/`) : null;
+const pageTitle =
+  locale === 'lo' ? `ບົດຮຽນ ${n} — ${title} · Silly Robots` : `Lesson ${n} — ${title} · Silly Robots`;
 ---
 
-<Base title={`Lesson ${n} — ${title} · Silly Robots`}>
+<Base title={pageTitle} locale={locale}>
   <header class={`lesson-hero band--${accent}`}>
     <div class="lesson-hero__inner">
       <span class="lesson-hero__num" aria-hidden="true">{num}</span>
       <div class="lesson-hero__text">
-        <p class="mono-label">lesson {num} · week {n} of 6</p>
+        <p class="mono-label">{T.kicker(num, n)}</p>
         <h1>{title}</h1>
         <p class="lesson-hero__goal">{goal}</p>
         <p class="lesson-hero__actions">
-          <a class="btn btn--soft btn--sm" href={`/lessons/${n}/teach/`}>Start here: teach it with slides →</a>
+          <a class="btn btn--soft btn--sm" href={p(`/lessons/${n}/teach/`)}>{T.teach}</a>
         </p>
         <p class="lesson-hero__done" data-lesson-done={n} hidden>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5c.9 4.9 2.4 6.6 8.6 8.1-6.2 2.4-7.5 4-8.6 10.4-1.1-6.4-2.4-8-8.6-10.4C9.6 8.1 11.1 6.4 12 1.5Z"/></svg>
-          You beat this maze!
+          {T.beat}
         </p>
       </div>
     </div>
@@ -35,9 +41,9 @@ const next = n < 6 ? `/lessons/${n + 1}/` : null;
 
   <slot />
 
-  <nav class="lesson-nav section" aria-label="Lesson navigation">
-    {prev ? <a class="btn btn--soft" href={prev}>← Lesson {n - 1}</a> : <a class="btn btn--soft" href="/">← Home</a>}
-    {next ? <a class="btn" href={next}>Lesson {n + 1} →</a> : <a class="btn btn--coral" href="/playground/">Playground →</a>}
+  <nav class="lesson-nav section" aria-label={T.navAria}>
+    {prev ? <a class="btn btn--soft" href={prev}>{T.prevLesson(n - 1)}</a> : <a class="btn btn--soft" href={p('/')}>{T.home}</a>}
+    {next ? <a class="btn" href={next}>{T.nextLesson(n + 1)}</a> : <a class="btn btn--coral" href={p('/playground/')}>{T.playground}</a>}
   </nav>
 </Base>
 

@@ -1,0 +1,102 @@
+---
+// The playground page, shared by both languages (/playground/ and /lo/playground/).
+import Base from '../layouts/Base.astro';
+import RobotMaze from './RobotMaze.astro';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+
+const T = {
+  en: {
+    title: 'Playground · Silly Robots',
+    kicker: 'free play · everything unlocked',
+    h1: 'The playground',
+    lede: 'The big maze, the repeat card, and the maze builder — all in one place. Write programs, hunt bugs, build mazes for your friends, and boss the robot around as much as you like.',
+    intro: 'Write a program to reach the star — or press “Build the maze” and make your own.',
+    rulesHead: 'Remember the programmer&rsquo;s rules',
+    rules: [
+      ['Write it first.', 'Programs are planned before they run.'],
+      ['Bugs are normal.', 'Finding one is a win, not a fail.'],
+      ['Fix the cards,', 'not the robot.'],
+      ['Spot the repeat.', 'If you tap the same card again and again — that&rsquo;s a loop waiting to happen.'],
+    ],
+  },
+  lo: {
+    title: 'ສະໜາມຫຼິ້ນ · Silly Robots',
+    kicker: 'ຫຼິ້ນອິດສະຫຼະ · ປົດລັອກທຸກຢ່າງ',
+    h1: 'ສະໜາມຫຼິ້ນ',
+    lede: 'ເຂົາວົງກົດໃຫຍ່, ບັດເຮັດຊ້ຳ, ແລະ ເຄື່ອງມືສ້າງເຂົາວົງກົດ — ຢູ່ບ່ອນດຽວກັນໝົດ. ຂຽນໂປຣແກຣມ, ລ່າບັກ, ສ້າງເຂົາວົງກົດໃຫ້ໝູ່, ແລະ ສັ່ງຫຸ່ນຍົນຕາມໃຈມັກເລີຍ.',
+    intro: 'ຂຽນໂປຣແກຣມໄປຫາດາວ — ຫຼື ກົດ “ສ້າງເຂົາວົງກົດ” ແລ້ວສ້າງຂອງເຈົ້າເອງ.',
+    rulesHead: 'ຈື່ກົດຂອງນັກຂຽນໂປຣແກຣມ',
+    rules: [
+      ['ຂຽນກ່ອນ.', 'ໂປຣແກຣມຕ້ອງວາງແຜນກ່ອນຈະແລ່ນ.'],
+      ['ບັກເປັນເລື່ອງທຳມະດາ.', 'ການພົບບັກຄືການຊະນະ ບໍ່ແມ່ນຄວາມຜິດ.'],
+      ['ແກ້ທີ່ບັດ,', 'ບໍ່ແມ່ນຍູ້ຫຸ່ນຍົນ.'],
+      ['ສັງເກດການຊ້ຳ.', 'ຖ້າແຕະບັດອັນເດີມຊ້ຳແລ້ວຊ້ຳອີກ — ນັ້ນຄືລູບທີ່ລໍຖ້າຢູ່.'],
+    ],
+  },
+}[locale];
+---
+
+<Base title={T.title} locale={locale}>
+  <header class="pg-hero section">
+    <p class="mono-label">{T.kicker}</p>
+    <h1>{T.h1}</h1>
+    <p class="pg-hero__lede">{T.lede}</p>
+  </header>
+
+  <section class="section pg-maze">
+    <RobotMaze
+      id="maze-playground"
+      mode="program"
+      rows={6}
+      cols={6}
+      start={{ r: 5, c: 0, dir: 0 }}
+      treasure={{ r: 0, c: 5 }}
+      walls={[[1, 1], [2, 3], [4, 2], [3, 4], [0, 2]]}
+      builder={true}
+      allowRepeat={true}
+      intro={T.intro}
+      locale={locale}
+    />
+  </section>
+
+  <section class="section--band band--cyan pg-remember">
+    <div>
+      <h2 set:html={T.rulesHead} />
+      <ul class="pg-rules">
+        {T.rules.map(([strong, rest]) => (
+          <li><strong set:html={strong} /> <span set:html={rest} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pg-hero { padding-top: calc(var(--space-3xl) + var(--space-xl)); padding-bottom: var(--space-md); }
+  .pg-hero h1 { font-size: var(--text-display-s); }
+  .pg-hero__lede { font-size: var(--text-md); color: var(--color-ink-2); }
+  .pg-maze { padding-top: var(--space-lg); }
+  .pg-remember h2 { font-size: var(--text-xl); }
+  .pg-rules {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-md);
+  }
+  .pg-rules li {
+    background: var(--color-paper);
+    border-radius: var(--radius-card);
+    padding: var(--space-md) var(--space-lg);
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+  .pg-rules strong { color: var(--color-ink); }
+</style>

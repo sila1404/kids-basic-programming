@@ -8,6 +8,8 @@
  *
  * cfg via props; challenges swap the maze layout and can preload a (buggy) program.
  */
+import { mazeUI, type Locale } from '../i18n/ui';
+
 interface Challenge {
   label: string;
   start?: { r: number; c: number; dir: number };
@@ -31,6 +33,7 @@ interface Props {
   intro?: string;
   /** when set, winning this maze marks that lesson as done (stored in the browser) */
   lesson?: number;
+  locale?: Locale;
 }
 
 const {
@@ -46,25 +49,27 @@ const {
   challenges = [],
   intro = '',
   lesson = 0,
+  locale = 'en',
 } = Astro.props;
 
-const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, challenges, intro, lesson };
+const T = mazeUI[locale];
+const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, challenges, intro, lesson, str: T };
 ---
 
 <div class="rmaze" id={id} data-cfg={JSON.stringify(cfg)}>
   <div class="rmaze__stage">
     <div class="rmaze__gridwrap">
-      <div class="rmaze__grid" role="img" aria-label="Robot maze grid"></div>
+      <div class="rmaze__grid" role="img" aria-label={T.gridAria}></div>
     </div>
     <p class="rmaze__msg" role="status" aria-live="polite"></p>
   </div>
   <div class="rmaze__panel">
-    {challenges.length > 0 && <div class="rmaze__challenges" role="group" aria-label="Challenges"></div>}
-    <div class="rmaze__palette" role="group" aria-label="Robot commands"></div>
+    {challenges.length > 0 && <div class="rmaze__challenges" role="group" aria-label={T.challengesAria}></div>}
+    <div class="rmaze__palette" role="group" aria-label={T.cmdsAria}></div>
     {mode === 'program' && (
       <div class="rmaze__progwrap">
-        <p class="mono-label rmaze__proglabel">The program</p>
-        <div class="rmaze__prog" aria-label="Your program"></div>
+        <p class="mono-label rmaze__proglabel">{T.progLabel}</p>
+        <div class="rmaze__prog" aria-label={T.progAria}></div>
       </div>
     )}
     <div class="rmaze__actions"></div>
@@ -374,7 +379,6 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
     R: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4.5 4.5 4.5L15 13.5"/><path d="M19.5 9H10a5.5 5.5 0 0 0-5.5 5.5V20"/></svg>',
     STAR: '<svg class="cell__star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5c.9 4.9 2.4 6.6 8.6 8.1-6.2 2.4-7.5 4-8.6 10.4-1.1-6.4-2.4-8-8.6-10.4C9.6 8.1 11.1 6.4 12 1.5Z"/></svg>',
   };
-  const NAMES = { F: 'Step forward', L: 'Turn left', R: 'Turn right' };
   const DELTA = [
     [-1, 0],
     [0, 1],
@@ -388,6 +392,7 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
     constructor(root) {
       this.root = root;
       this.cfg = JSON.parse(root.dataset.cfg);
+      this.S = this.cfg.str; // localized strings
       this.grid = root.querySelector('.rmaze__grid');
       this.msg = root.querySelector('.rmaze__msg');
       this.palette = root.querySelector('.rmaze__palette');
@@ -432,7 +437,7 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
           cell.dataset.c = c;
           if (this.cfg.builder) {
             cell.type = 'button';
-            cell.setAttribute('aria-label', `Cell row ${r + 1}, column ${c + 1}`);
+            cell.setAttribute('aria-label', this.S.cellAria.replace('{r}', r + 1).replace('{c}', c + 1));
             cell.addEventListener('click', () => this.editCell(r, c));
           }
           if (this.level.walls.includes(`${r},${c}`)) cell.classList.add('cell--wall');
@@ -477,7 +482,7 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       const key = `${r},${c}`;
       const s = this.level.start;
       if (r === s.r && c === s.c) {
-        this.say('That is where the robot starts — pick another square.');
+        this.say(this.S.startCell);
         return;
       }
       const t = this.level.treasure;
@@ -571,8 +576,8 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       b.type = 'button';
       b.className = 'pcard';
       b.innerHTML = ICONS[op];
-      b.title = `${NAMES[op]} — tap to remove`;
-      b.setAttribute('aria-label', `${NAMES[op]} card. Tap to remove it.`);
+      b.title = this.S.cardTitle.replace('{name}', this.S.names[op]);
+      b.setAttribute('aria-label', this.S.cardAria.replace('{name}', this.S.names[op]));
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         if (this.running) return;
@@ -608,12 +613,12 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       const el = document.createElement('div');
       el.className = 'rep open';
       el.setAttribute('role', 'group');
-      el.setAttribute('aria-label', 'Repeat block — cards inside run again and again');
+      el.setAttribute('aria-label', this.S.repAria);
       const count = document.createElement('button');
       count.type = 'button';
       count.className = 'rep__count';
       count.textContent = '3×';
-      count.title = 'Tap to change how many times';
+      count.title = this.S.repTitle;
       count.addEventListener('click', (e) => {
         e.stopPropagation();
         if (this.running) return;
@@ -643,7 +648,7 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       this.openRep = rep;
       this.program.push(rep);
       this.progEl.appendChild(el);
-      this.say('Cards you tap now go inside the repeat box. Tap the box to close it.');
+      this.say(this.S.openRep);
       this.progHint();
     }
 
@@ -669,7 +674,7 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
         if (!hint) {
           hint = document.createElement('p');
           hint.className = 'prog-hint';
-          hint.textContent = 'Tap the cards above to write your program…';
+          hint.textContent = this.S.hint;
           this.progEl.appendChild(hint);
         }
       } else if (hint) {
@@ -722,17 +727,17 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       }
       const steps = this.flatten();
       if (steps.length === 0) {
-        this.say('The program is empty! Tap some arrow cards first.');
+        this.say(this.S.empty);
         return;
       }
       this.running = true;
       this.abort = false;
       this.closeRep();
-      this.runBtn.textContent = 'Stop';
+      this.runBtn.textContent = this.S.stop;
       this.runs += 1;
-      if (this.runsEl) this.runsEl.textContent = `test runs: ${this.runs}`;
+      if (this.runsEl) this.runsEl.textContent = this.S.runs.replace('{n}', this.runs);
       this.resetRobot(true);
-      this.say('Robot is following the program…');
+      this.say(this.S.running);
       await sleep(reduced ? 150 : 500);
       let result = 'done';
       for (const step of steps) {
@@ -746,19 +751,19 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       }
       this.progEl?.querySelectorAll('.rep__iter').forEach((el) => (el.textContent = ''));
       this.running = false;
-      this.runBtn.textContent = 'Run the program';
+      this.runBtn.textContent = this.S.run;
       if (result === 'win') {
         this.celebrate();
         this.markDone();
-        this.say('The robot found the treasure! You wrote a working program!', 'good');
+        this.say(this.S.win, 'good');
       } else if (result === 'bump') {
-        this.say('Bump! The robot can’t walk there. That’s a bug — fix the cards and run it again.', 'bad');
+        this.say(this.S.bump, 'bad');
       } else if (result === 'stopped') {
-        this.say('Stopped. Fix your cards, then run it again.');
+        this.say(this.S.stopped);
       } else if (this.level.treasure) {
-        this.say('The program finished, but no treasure yet. Find the bug and fix it!', 'bad');
+        this.say(this.S.noTreasure, 'bad');
       } else {
-        this.say('The program finished. Nice driving!');
+        this.say(this.S.finished);
       }
     }
 
@@ -767,13 +772,13 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       this.running = true;
       const out = await this.doOp(op);
       this.running = false;
-      if (out === 'bump') this.say('Bump! The robot does exactly what you say — even into a wall.', 'bad');
+      if (out === 'bump') this.say(this.S.driveBump, 'bad');
       else if (out === 'win') {
         this.celebrate();
         this.markDone();
-        this.say('The robot reached the star! Great instructions!', 'good');
+        this.say(this.S.driveWin, 'good');
       } else {
-        this.say(NAMES[op] + '!');
+        this.say(this.S.names[op] + '!');
       }
     }
 
@@ -791,7 +796,7 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
       else this.clearProgram();
       this.runs = 0;
       if (this.runsEl) this.runsEl.textContent = '';
-      this.say(ch.hint || `Challenge: ${ch.label}`);
+      this.say(ch.hint || this.S.challenge.replace('{label}', ch.label));
     }
 
     /* ---------- UI ---------- */
@@ -802,17 +807,21 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
         b.type = 'button';
         b.className = `cmd ${cls}`;
         b.innerHTML = `${ICONS[op]}<span>${label}</span>`;
-        b.setAttribute('aria-label', NAMES[op]);
+        b.setAttribute('aria-label', this.S.names[op]);
         b.addEventListener('click', () => this.addOp(op));
         return b;
       };
-      this.palette.append(mk('L', 'cmd--turn', 'Turn'), mk('F', '', 'Step'), mk('R', 'cmd--turn', 'Turn'));
+      this.palette.append(
+        mk('L', 'cmd--turn', this.S.turn),
+        mk('F', '', this.S.step),
+        mk('R', 'cmd--turn', this.S.turn)
+      );
       if (this.cfg.allowRepeat && this.cfg.mode === 'program') {
         const rep = document.createElement('button');
         rep.type = 'button';
         rep.className = 'cmd cmd--rep';
-        rep.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3.5 21 7.5l-4 4"/><path d="M21 7.5H8a5 5 0 0 0-5 5v0"/><path d="m7 20.5-4-4 4-4"/><path d="M3 16.5h13a5 5 0 0 0 5-5v0"/></svg><span>Repeat</span>`;
-        rep.setAttribute('aria-label', 'Add a repeat box');
+        rep.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3.5 21 7.5l-4 4"/><path d="M21 7.5H8a5 5 0 0 0-5 5v0"/><path d="m7 20.5-4-4 4-4"/><path d="M3 16.5h13a5 5 0 0 0 5-5v0"/></svg><span>${this.S.repeat}</span>`;
+        rep.setAttribute('aria-label', this.S.addRepAria);
         rep.addEventListener('click', () => this.addRep());
         this.palette.append(rep);
       }
@@ -822,19 +831,19 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
         this.runBtn = document.createElement('button');
         this.runBtn.type = 'button';
         this.runBtn.className = 'btn';
-        this.runBtn.textContent = 'Run the program';
+        this.runBtn.textContent = this.S.run;
         this.runBtn.addEventListener('click', () => this.run());
         const clear = document.createElement('button');
         clear.type = 'button';
         clear.className = 'btn btn--soft btn--sm';
-        clear.textContent = 'Clear cards';
+        clear.textContent = this.S.clear;
         clear.addEventListener('click', () => this.clearProgram());
         this.actions.append(this.runBtn, clear);
       }
       const reset = document.createElement('button');
       reset.type = 'button';
       reset.className = 'btn btn--soft btn--sm';
-      reset.textContent = 'Robot to start';
+      reset.textContent = this.S.reset;
       reset.addEventListener('click', () => {
         if (!this.running) {
           this.resetRobot(false);
@@ -847,18 +856,14 @@ const cfg = { rows, cols, mode, start, treasure, walls, allowRepeat, builder, ch
         const build = document.createElement('button');
         build.type = 'button';
         build.className = 'btn btn--cyan btn--sm';
-        build.textContent = 'Build the maze';
+        build.textContent = this.S.build;
         build.setAttribute('aria-pressed', 'false');
         build.addEventListener('click', () => {
           this.buildMode = !this.buildMode;
           build.setAttribute('aria-pressed', String(this.buildMode));
-          build.textContent = this.buildMode ? 'Done building' : 'Build the maze';
+          build.textContent = this.buildMode ? this.S.buildDone : this.S.build;
           this.root.classList.toggle('rmaze--build', this.buildMode);
-          this.say(
-            this.buildMode
-              ? 'Tap a square: once for a wall, again for the treasure, again to clear it.'
-              : 'Maze ready! Now write a program to reach the treasure.'
-          );
+          this.say(this.buildMode ? this.S.buildOn : this.S.buildOff);
         });
         this.actions.append(build);
       }

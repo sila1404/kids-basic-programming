@@ -1,16 +1,30 @@
 ---
 import '../styles/global.css';
+import { baseUI, localePath, type Locale } from '../i18n/ui';
 
 interface Props {
   title: string;
   description?: string;
+  locale?: Locale;
 }
 
-const { title, description = 'A playful website for teaching kids aged 5–7 how programming works — instructions, programs, bugs, debugging, loops and patterns. No computer skills needed.' } = Astro.props;
+const {
+  title,
+  locale = 'en',
+  description = locale === 'lo'
+    ? 'ເວັບໄຊມ່ວນໆ ສຳລັບສອນເດັກອາຍຸ 5–7 ປີ ວ່າການຂຽນໂປຣແກຣມເຮັດວຽກແນວໃດ — ຄຳສັ່ງ, ໂປຣແກຣມ, ບັກ, ການແກ້ບັກ, ລູບ ແລະ ລວດລາຍ. ບໍ່ຕ້ອງມີທັກສະຄອມພິວເຕີ.'
+    : 'A playful website for teaching kids aged 5–7 how programming works — instructions, programs, bugs, debugging, loops and patterns. No computer skills needed.',
+} = Astro.props;
+
+const T = baseUI[locale];
+const p = (path: string) => localePath(locale, path);
+// same page in the other language
+const otherLocaleHref =
+  locale === 'lo' ? Astro.url.pathname.replace(/^\/lo/, '') || '/' : `/lo${Astro.url.pathname}`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,21 +36,28 @@ const { title, description = 'A playful website for teaching kids aged 5–7 how
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    {locale === 'lo' && (
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao+Looped:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to the fun part</a>
+    <a class="skip-link" href="#main">{T.skip}</a>
 
     <nav class="nav-pill" aria-label="Primary">
-      <a class="wordmark" href="/">
+      <a class="wordmark" href={p('/')}>
         <span class="wordmark__bot" aria-hidden="true"></span>
         Silly Robots
       </a>
       <ul class="nav-pill__links">
-        <li><a href="/#lessons">Lessons</a></li>
-        <li><a href="/playground/">Playground</a></li>
+        <li><a href={p('/#lessons')}>{T.navLessons}</a></li>
+        <li><a href={p('/playground/')}>{T.navPlayground}</a></li>
+        <li><a class="nav-lang" href={otherLocaleHref} aria-label={T.langSwitchAria}>{T.langSwitch}</a></li>
       </ul>
-      <a class="btn btn--sm nav-pill__cta" href="/lessons/1/">Start</a>
+      <a class="btn btn--sm nav-pill__cta" href={p('/lessons/1/')}>{T.navStart}</a>
     </nav>
 
     <main id="main">
@@ -45,14 +66,16 @@ const { title, description = 'A playful website for teaching kids aged 5–7 how
 
     <footer class="foot-marquee" aria-label="Footer">
       <div class="foot-marquee__track" aria-hidden="true">
-        <span>INSTRUCTION · PROGRAM · BUG · DEBUG · LOOP · PATTERN ·&nbsp;</span>
-        <span>INSTRUCTION · PROGRAM · BUG · DEBUG · LOOP · PATTERN ·&nbsp;</span>
+        <span>{T.marquee}&nbsp;</span>
+        <span>{T.marquee}&nbsp;</span>
       </div>
       <p class="foot-marquee__meta">
-        Silly Robots · a 6-week unplugged programming course for ages 5–7 · made for one very good class
-        <button type="button" class="foot-reset" data-reset-progress>start fresh — clear all stars</button>
+        {T.meta}
+        <button type="button" class="foot-reset" data-reset-progress data-done-label={T.resetDone}
+          >{T.reset}</button
+        >
       </p>
-      <p class="visually-hidden">Vocabulary: instruction, program, bug, debug, loop, pattern.</p>
+      <p class="visually-hidden">{T.vocabHidden}</p>
     </footer>
   </body>
 </html>
@@ -138,6 +161,10 @@ const { title, description = 'A playful website for teaching kids aged 5–7 how
     padding: 0.35rem 0.2rem;
   }
   .nav-pill__links a:hover { color: var(--color-accent-2-deep); }
+  .nav-lang {
+    color: var(--color-accent-2-deep) !important;
+    font-weight: 600 !important;
+  }
 
   @media (max-width: 40rem) {
     .nav-pill { gap: var(--space-sm); }
@@ -211,7 +238,7 @@ const { title, description = 'A playful website for teaching kids aged 5–7 how
         (el as HTMLElement).hidden = true;
       });
       const old = resetBtn.textContent;
-      resetBtn.textContent = 'all stars cleared!';
+      resetBtn.textContent = resetBtn.dataset.doneLabel || 'all stars cleared!';
       resetBtn.disabled = true;
       setTimeout(() => {
         resetBtn.textContent = old;

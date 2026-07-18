@@ -1,0 +1,391 @@
+---
+// The home page, shared by both languages (/ and /lo/).
+import Base from '../layouts/Base.astro';
+import { localePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const p = (path: string) => localePath(locale, path);
+
+const T = {
+  en: {
+    title: 'Silly Robots — programming for ages 5–7, no computer needed',
+    kicker: 'a 6-week course · ages 5–7',
+    h1: 'Computers are <span class="hl">very silly</span>. You&rsquo;re the boss.',
+    lede: 'Six playful lessons that teach how programming really works — giving exact instructions, writing programs, hunting bugs, and looping — with games you play on the floor and robots you drive on screen.',
+    cta1: 'Start Lesson 1 →',
+    cta2: 'Try the playground',
+    bubble: 'beep! I do exactly<br />what you say.',
+    journeyHead: 'The six-week journey',
+    journeySub: 'One lesson a week, 30–40 minutes each. Every lesson has floor games for the classroom and a robot to play with right here.',
+    week: 'week',
+    newWord: 'new word',
+    newWords: 'new words',
+    beaten: 'maze beaten!',
+    aside: 'Real programmers make bugs every single day. We checked.',
+    wordsHead: 'The six words we&rsquo;ll use all the time',
+    words: [
+      ['instruction', 'one single command, like “step forward”'],
+      ['program', 'a whole list of instructions, written down first'],
+      ['bug', 'a mistake in the instructions — totally normal!'],
+      ['debug', 'find the mistake and fix it, like a detective'],
+      ['loop', '“repeat 4 times” instead of writing it 4 times'],
+      ['pattern', 'something that happens again and again — a loop you can see'],
+    ],
+    grownHead: 'For the grown-up in the room',
+    grownP1:
+      'This site follows a classic unplugged computing course — the ideas come first, screens come second. Each lesson page has kid-facing slides to teach with, the full 30–40 minute activity plan (warm-up, main games, wrap-up), and an interactive robot. The on-screen robots are there to make the ideas visible, not to replace the floor games.',
+    grownP2:
+      'You&rsquo;ll want: masking tape or chalk, index cards, markers, a few small toys, and printed arrow cards. After week six, kids are ready for ScratchJr or Code.org Course A — the ideas transfer directly.',
+    closing: 'The robot is waiting.',
+    lessons: [
+      { n: 1, title: 'Computers are very silly', kid: 'Boss a robot around and find out why instructions must be exact.', learn: ['instruction', 'bug'], accent: 'pear' },
+      { n: 2, title: 'Writing a program', kid: 'Lay out arrow cards first, then watch the robot walk your plan.', learn: ['program'], accent: 'cyan' },
+      { n: 3, title: 'Debugging day', kid: 'Programs with sneaky mistakes — find the bug and fix it!', learn: ['debug'], accent: 'coral' },
+      { n: 4, title: 'Loops — repeat, repeat, repeat', kid: 'Why write six cards when one repeat card can do it all?', learn: ['loop'], accent: 'mint' },
+      { n: 5, title: 'Patterns and planning', kid: 'Spot what comes next, and plan a whole program before you run it.', learn: ['pattern'], accent: 'lavender' },
+      { n: 6, title: 'Programmer showcase', kid: 'Build your own maze, program it, and show everyone what you can do.', learn: ['everything!'], accent: 'pear' },
+    ],
+  },
+  lo: {
+    title: 'Silly Robots — ສອນຂຽນໂປຣແກຣມ ອາຍຸ 5–7 ປີ ບໍ່ຕ້ອງໃຊ້ຄອມ',
+    kicker: 'ຫຼັກສູດ 6 ອາທິດ · ອາຍຸ 5–7 ປີ',
+    h1: 'ຄອມພິວເຕີນັ້ນ <span class="hl">ຂີ້ຕະຫຼົກຫຼາຍ</span>. ເຈົ້າຄືເຈົ້ານາຍ.',
+    lede: 'ຫົກບົດຮຽນມ່ວນໆ ທີ່ສອນວ່າການຂຽນໂປຣແກຣມແທ້ໆເຮັດວຽກແນວໃດ — ການໃຫ້ຄຳສັ່ງທີ່ຖືກຕ້ອງ, ການຂຽນໂປຣແກຣມ, ການລ່າບັກ, ແລະ ການໃຊ້ລູບ — ຜ່ານເກມທີ່ຫຼິ້ນເທິງພື້ນຫ້ອງຮຽນ ແລະ ຫຸ່ນຍົນທີ່ຂັບໄດ້ໃນໜ້າຈໍ.',
+    cta1: 'ເລີ່ມບົດຮຽນ 1 →',
+    cta2: 'ລອງສະໜາມຫຼິ້ນ',
+    bubble: 'ບີບ! ຂ້ອຍເຮັດຕາມ<br />ຄຳສັ່ງເປັະໆ.',
+    journeyHead: 'ການເດີນທາງ 6 ອາທິດ',
+    journeySub: 'ອາທິດລະບົດຮຽນ, ບົດລະ 30–40 ນາທີ. ທຸກບົດມີເກມພື້ນຫ້ອງສຳລັບຫ້ອງຮຽນ ແລະ ຫຸ່ນຍົນໃຫ້ຫຼິ້ນຢູ່ນີ້ເລີຍ.',
+    week: 'ອາທິດ',
+    newWord: 'ຄຳສັບໃໝ່',
+    newWords: 'ຄຳສັບໃໝ່',
+    beaten: 'ຜ່ານແລ້ວ!',
+    aside: 'ນັກຂຽນໂປຣແກຣມແທ້ໆເຮັດບັກທຸກມື້. ພວກເຮົາກວດແລ້ວ.',
+    wordsHead: 'ຄຳສັບ 6 ຄຳ ທີ່ເຮົາຈະໃຊ້ຕະຫຼອດ',
+    words: [
+      ['ຄຳສັ່ງ', 'ຄຳສັ່ງອັນດຽວ ເຊັ່ນ “ຍ່າງໄປໜ້າ”'],
+      ['ໂປຣແກຣມ', 'ລາຍການຄຳສັ່ງທັງໝົດ ທີ່ຂຽນໄວ້ກ່ອນ'],
+      ['ບັກ', 'ຂໍ້ຜິດພາດໃນຄຳສັ່ງ — ເປັນເລື່ອງທຳມະດາ!'],
+      ['ແກ້ບັກ', 'ຊອກຫາຂໍ້ຜິດພາດແລ້ວແກ້ໄຂ ຄືກັບນັກສືບ'],
+      ['ລູບ', '“ເຮັດຊ້ຳ 4 ເທື່ອ” ແທນທີ່ຈະຂຽນ 4 ເທື່ອ'],
+      ['ລວດລາຍ', 'ສິ່ງທີ່ເກີດຊ້ຳແລ້ວຊ້ຳອີກ — ລູບທີ່ຕາເບິ່ງເຫັນ'],
+    ],
+    grownHead: 'ສຳລັບຜູ້ໃຫຍ່ໃນຫ້ອງ',
+    grownP1:
+      'ເວັບໄຊນີ້ອີງຕາມຫຼັກສູດສອນຄອມພິວເຕີແບບບໍ່ໃຊ້ເຄື່ອງ (unplugged) ແບບຄລາສສິກ — ແນວຄິດມາກ່ອນ ໜ້າຈໍມາທີຫຼັງ. ແຕ່ລະໜ້າບົດຮຽນມີສະໄລ້ສຳລັບສອນເດັກ, ແຜນກິດຈະກຳເຕັມ 30–40 ນາທີ (ອຸ່ນເຄື່ອງ, ເກມຫຼັກ, ສະຫຼຸບ), ແລະ ຫຸ່ນຍົນໂຕ້ຕອບໄດ້. ຫຸ່ນຍົນໃນໜ້າຈໍມີໄວ້ເພື່ອເຮັດໃຫ້ແນວຄິດເຫັນເປັນພາບ ບໍ່ແມ່ນມາແທນເກມພື້ນຫ້ອງ.',
+    grownP2:
+      'ສິ່ງທີ່ຕ້ອງກຽມ: ສະກັອດຕິດເຈ້ຍ ຫຼື ສໍຂຽນພື້ນ, ບັດເຈ້ຍ, ບິກເຟິດ, ຂອງຫຼິ້ນນ້ອຍໆສອງສາມອັນ, ແລະ ບັດລູກສອນທີ່ພິມໄວ້. ຫຼັງຈາກອາທິດທີ 6 ເດັກນ້ອຍພ້ອມສຳລັບ ScratchJr ຫຼື Code.org Course A — ແນວຄິດນຳໃຊ້ຕໍ່ໄດ້ໂດຍກົງ.',
+    closing: 'ຫຸ່ນຍົນລໍຖ້າຢູ່ເດີ້.',
+    lessons: [
+      { n: 1, title: 'ຄອມພິວເຕີຂີ້ຕະຫຼົກຫຼາຍ', kid: 'ສັ່ງຫຸ່ນຍົນໄປມາ ແລ້ວຮຽນຮູ້ວ່າເປັນຫຍັງຄຳສັ່ງຕ້ອງຖືກຕ້ອງເປັະໆ.', learn: ['ຄຳສັ່ງ', 'ບັກ'], accent: 'pear' },
+      { n: 2, title: 'ການຂຽນໂປຣແກຣມ', kid: 'ວາງບັດລູກສອນກ່ອນ ແລ້ວເບິ່ງຫຸ່ນຍົນຍ່າງຕາມແຜນຂອງເຈົ້າ.', learn: ['ໂປຣແກຣມ'], accent: 'cyan' },
+      { n: 3, title: 'ມື້ແກ້ບັກ', kid: 'ໂປຣແກຣມທີ່ມີບັກແອບຊ່ອນຢູ່ — ຊອກໃຫ້ພົບແລ້ວແກ້ເລີຍ!', learn: ['ແກ້ບັກ'], accent: 'coral' },
+      { n: 4, title: 'ລູບ — ຊ້ຳ, ຊ້ຳ, ຊ້ຳ', kid: 'ຈະຂຽນຫົກບັດເຮັດຫຍັງ ໃນເມື່ອບັດເຮັດຊ້ຳໃບດຽວກໍພໍ?', learn: ['ລູບ'], accent: 'mint' },
+      { n: 5, title: 'ລວດລາຍ ແລະ ການວາງແຜນ', kid: 'ທາຍວ່າຕໍ່ໄປແມ່ນຫຍັງ ແລະ ວາງແຜນທັງໂປຣແກຣມກ່ອນຈະແລ່ນ.', learn: ['ລວດລາຍ'], accent: 'lavender' },
+      { n: 6, title: 'ງານສະແດງນັກຂຽນໂປຣແກຣມ', kid: 'ສ້າງເຂົາວົງກົດຂອງຕົນເອງ, ຂຽນໂປຣແກຣມ, ແລ້ວອວດໃຫ້ໝູ່ເບິ່ງ.', learn: ['ທຸກຢ່າງ!'], accent: 'pear' },
+    ],
+  },
+}[locale];
+---
+
+<Base title={T.title} locale={locale}>
+  <!-- hero: text left, robot right (never the centred stack) -->
+  <section class="hero section">
+    <div class="hero__text">
+      <p class="mono-label">{T.kicker}</p>
+      <h1 set:html={T.h1} />
+      <p class="hero__lede">{T.lede}</p>
+      <div class="hero__cta">
+        <a class="btn" href={p('/lessons/1/')}>{T.cta1}</a>
+        <a class="btn btn--soft" href={p('/playground/')}>{T.cta2}</a>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <div class="hero-bot">
+        <span class="hero-bot__hat"></span>
+        <span class="hero-bot__hand hero-bot__hand--l"></span>
+        <span class="hero-bot__hand hero-bot__hand--r"></span>
+      </div>
+      <p class="hero-bot__bubble" set:html={T.bubble} />
+    </div>
+  </section>
+
+  <!-- the journey: numbered stages down a rail -->
+  <section class="section" id="lessons">
+    <h2 class="journey__head">{T.journeyHead}</h2>
+    <p class="journey__sub">{T.journeySub}</p>
+    <ol class="journey">
+      {T.lessons.map((l) => (
+        <li class={`stage stage--${l.accent}`} data-stage={l.n}>
+          <span class="stage__num" aria-hidden="true">{String(l.n).padStart(2, '0')}</span>
+          <div class="stage__body">
+            <p class="mono-label">{T.week} {l.n}</p>
+            <h3><a href={p(`/lessons/${l.n}/`)}>{l.title}</a></h3>
+            <p class="stage__kid">{l.kid}</p>
+            <p class="stage__learn mono-label">{l.learn.length > 1 ? T.newWords : T.newWord}: {l.learn.join(' · ')}</p>
+          </div>
+          <p class="stage__done" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5c.9 4.9 2.4 6.6 8.6 8.1-6.2 2.4-7.5 4-8.6 10.4-1.1-6.4-2.4-8-8.6-10.4C9.6 8.1 11.1 6.4 12 1.5Z"/></svg>
+            {T.beaten}
+          </p>
+        </li>
+      ))}
+    </ol>
+    <p class="journey__aside">{T.aside}</p>
+  </section>
+
+  <!-- the six words -->
+  <section class="section--band band--cyan words-band">
+    <div class="words-inner">
+      <h2 set:html={T.wordsHead} />
+      <ul class="words">
+        {T.words.map(([word, def]) => (
+          <li class="word card"><strong>{word}</strong><span>{def}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- for the grown-up -->
+  <section class="section grown-up">
+    <div class="grown-up__grid">
+      <h2>{T.grownHead}</h2>
+      <div>
+        <p set:html={T.grownP1} />
+        <p set:html={T.grownP2} />
+      </div>
+    </div>
+  </section>
+
+  <!-- closing strip -->
+  <section class="section--band band--pear closing">
+    <div class="closing__inner">
+      <h2>{T.closing}</h2>
+      <a class="btn btn--coral" href={p('/lessons/1/')}>{T.cta1}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+    padding-top: calc(var(--space-3xl) + var(--space-xl));
+  }
+  .hero h1 { font-size: var(--text-display); max-width: 14ch; }
+  .hero__lede { font-size: var(--text-md); color: var(--color-ink-2); }
+  .hero__cta { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-lg); }
+
+  .hero__art { display: grid; justify-items: center; gap: var(--space-md); }
+  .hero-bot {
+    width: clamp(8rem, 16vw, 12rem);
+    aspect-ratio: 1 / 0.95;
+    background: var(--color-accent);
+    border-radius: 30% 30% 24% 24%;
+    box-shadow: 0 8px 0 0 var(--color-accent-deep), 0 24px 40px -20px oklch(76% 0.2 95 / 0.6);
+    position: relative;
+    animation: hero-bot-drift 5s ease-in-out infinite;
+  }
+  .hero-bot::before {
+    content: '';
+    position: absolute;
+    top: 28%;
+    left: 26%;
+    width: 12%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 5em 0 0 var(--color-ink);
+    font-size: clamp(0.55rem, 1.1vw, 0.8rem);
+    animation: hero-blink 4s infinite;
+  }
+  .hero-bot::after {
+    content: '';
+    position: absolute;
+    top: 56%;
+    left: 38%;
+    width: 24%;
+    height: 12%;
+    border-radius: 0 0 999px 999px;
+    background: var(--color-ink);
+  }
+  .hero-bot__hat {
+    position: absolute;
+    top: -12%;
+    left: 50%;
+    width: 16%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: var(--color-accent-3);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .hero-bot__hand {
+    position: absolute;
+    width: 14%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-accent-deep);
+    top: 46%;
+    transition: transform 300ms var(--ease-spring);
+  }
+  .hero-bot__hand--l { left: -10%; }
+  .hero-bot__hand--r { right: -10%; }
+  .hero-bot:hover .hero-bot__hand--r { transform: translateY(-2.2rem) rotate(20deg); }
+  @keyframes hero-bot-drift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-0.6rem); }
+  }
+  @keyframes hero-blink {
+    0%, 91%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.15); }
+  }
+  .hero-bot__bubble {
+    font-weight: 600;
+    text-align: center;
+    background: var(--color-paper-2);
+    border-radius: 18px 18px 18px 4px;
+    padding: var(--space-sm) var(--space-md);
+    margin: 0;
+  }
+
+  @media (max-width: 48rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--space-2xl) + var(--space-xl)); }
+    .hero__art { justify-items: start; grid-template-columns: auto auto; align-items: center; }
+    .hero-bot { width: 6rem; }
+  }
+
+  .journey__head { font-size: var(--text-2xl); }
+  .journey__sub { color: var(--color-ink-2); margin-bottom: var(--space-xl); }
+  .journey {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-lg);
+    align-items: center;
+    border-radius: var(--radius-card);
+    padding: var(--space-lg) var(--space-xl) var(--space-lg) var(--space-md);
+    transition: transform var(--dur-card) var(--ease-spring);
+  }
+  .stage:nth-child(even) { margin-left: clamp(0rem, 6vw, 4rem); }
+  .stage:hover { transform: translateY(-4px); }
+  .stage--pear { background: var(--tint-pear); }
+  .stage--cyan { background: var(--tint-cyan); }
+  .stage--coral { background: var(--tint-coral); }
+  .stage--mint { background: var(--tint-mint); }
+  .stage--lavender { background: var(--tint-lavender); }
+  .stage__num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 7vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--color-paper);
+    text-shadow: 0 3px 0 oklch(20% 0.012 250 / 0.14);
+    user-select: none;
+  }
+  .stage__body h3 { font-size: var(--text-lg); margin-bottom: var(--space-2xs); }
+  .stage__body h3 a { color: var(--color-ink); text-decoration: none; }
+  .stage__body h3 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--color-accent-3); }
+  .stage__kid { margin-bottom: var(--space-xs); color: var(--color-ink-2); font-weight: 500; }
+  .stage__learn { margin: 0; }
+  @media (max-width: 40rem) {
+    .stage { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); padding: var(--space-lg); }
+    .stage:nth-child(even) { margin-left: 0; }
+  }
+
+  .stage__done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+    background: var(--color-paper);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--color-mint-deep);
+    white-space: nowrap;
+  }
+  .stage__done svg { width: 1.1em; height: 1.1em; color: var(--color-accent-3); }
+  .stage__done[hidden] { display: none; }
+
+  .journey__aside {
+    font-family: var(--font-label);
+    font-size: 13px;
+    color: var(--color-ink-2);
+    margin-top: var(--space-lg);
+    text-align: right;
+  }
+
+  .words-band { padding-block: var(--space-2xl); }
+  .words-inner h2 { font-size: var(--text-xl); margin-bottom: var(--space-lg); }
+  .words {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: var(--space-md);
+  }
+  .word {
+    padding: var(--space-md) var(--space-lg);
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .word strong { font-family: var(--font-display); font-size: var(--text-md); letter-spacing: -0.02em; }
+  .word span { color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 500; }
+
+  .grown-up__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .grown-up h2 { font-size: var(--text-xl); max-width: 12ch; }
+  .grown-up p { color: var(--color-ink-2); }
+  @media (max-width: 48rem) {
+    .grown-up__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  }
+
+  .closing { padding-block: var(--space-2xl); }
+  .closing__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    flex-wrap: wrap;
+  }
+  .closing h2 { font-size: var(--text-2xl); margin: 0; }
+
+  @media (max-width: 40rem) {
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .stage__done { justify-self: start; }
+  }
+</style>
+
+<script>
+  // show a star on each lesson the kid has actually beaten (saved per browser)
+  try {
+    const done = JSON.parse(localStorage.getItem('silly-robots-progress') || '[]');
+    document.querySelectorAll('[data-stage]').forEach((stage) => {
+      if (done.includes(Number((stage as HTMLElement).dataset.stage))) {
+        const badge = stage.querySelector('.stage__done');
+        if (badge) (badge as HTMLElement).hidden = false;
+      }
+    });
+  } catch {
+    /* no saved progress available */
+  }
+</script>

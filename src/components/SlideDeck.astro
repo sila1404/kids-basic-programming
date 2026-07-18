@@ -1,11 +1,14 @@
 ---
 import type { Deck } from '../data/slides';
+import { deckUI, type Locale } from '../i18n/ui';
 
 interface Props {
   deck: Deck;
+  locale?: Locale;
 }
 
-const { deck } = Astro.props;
+const { deck, locale = 'en' } = Astro.props;
+const T = deckUI[locale];
 const { slides, accent, n } = deck;
 const num = String(n).padStart(2, '0');
 
@@ -23,11 +26,11 @@ const STAR_PATH =
           data-slide
           data-say={s.say}
           hidden={i !== 0}
-          aria-label={`Slide ${i + 1} of ${slides.length}`}
+          aria-label={T.slideAria(i + 1, slides.length)}
         >
           {s.kind === 'title' && (
             <>
-              <p class="mono-label">lesson {num} · week {n} of 6</p>
+              <p class="mono-label">{T.kicker(num, n)}</p>
               <h2 class="slide__title">{s.title}</h2>
               {s.sub && <p class="slide__sub">{s.sub}</p>}
             </>
@@ -45,14 +48,14 @@ const STAR_PATH =
           )}
           {s.kind === 'ask' && (
             <>
-              <span class="slide__chip">question for the class!</span>
+              <span class="slide__chip">{T.ask}</span>
               <p class="slide__big">{s.question}</p>
               {s.sub && <p class="slide__sub">{s.sub}</p>}
             </>
           )}
           {s.kind === 'vocab' && (
             <>
-              <span class="slide__chip slide__chip--coral">new word!</span>
+              <span class="slide__chip slide__chip--coral">{T.vocab}</span>
               <span class="slide__emoji" aria-hidden="true">
                 {s.emoji}
               </span>
@@ -68,7 +71,7 @@ const STAR_PATH =
                     <span class="acard">{c}</span>
                   ) : (
                     <span class="loopbox">
-                      <span class="loopbox__label">repeat ×{c.repeat}</span>
+                      <span class="loopbox__label">{T.repeatX} ×{c.repeat}</span>
                       <span class="loopbox__row">
                         {c.of.map((g) => (
                           <span class="acard acard--sm">{g}</span>
@@ -94,13 +97,14 @@ const STAR_PATH =
                   walls: s.walls ?? [],
                   bug: s.bug ?? null,
                   doneMsg: s.doneMsg ?? '',
+                  str: T.demo,
                 })}
                 style={`--cell:${s.rows >= 6 ? 'clamp(1.5rem, 4vw, 2.4rem)' : 'clamp(2.1rem, 5.5vw, 3.2rem)'}`}
               >
                 <div
                   class="demo__grid"
                   role="img"
-                  aria-label="Robot demo grid"
+                  aria-label={T.gridAria}
                   style={`grid-template-columns: repeat(${s.cols}, var(--cell));`}
                 >
                   {Array.from({ length: s.rows * s.cols }, (_, k) => {
@@ -138,7 +142,7 @@ const STAR_PATH =
                           data-card
                           data-op={item}
                           data-i={pi}
-                          aria-label={`Arrow card ${pi + 1}`}
+                          aria-label={T.cardAria(pi + 1)}
                         >
                           {GLYPH[item]}
                         </button>
@@ -156,7 +160,7 @@ const STAR_PATH =
                     )}
                   </div>
                   <button type="button" class="btn" data-play>
-                    ▶ Watch the robot
+                    {T.demo.play}
                   </button>
                   <p class="demo__msg" data-msg role="status" aria-live="polite" />
                 </div>
@@ -166,7 +170,7 @@ const STAR_PATH =
           )}
           {s.kind === 'words' && (
             <>
-              <p class="slide__big">Our six programmer words!</p>
+              <p class="slide__big">{T.words}</p>
               <div class="slide__words">
                 {s.words.map((w) => (
                   <span class="wordcard">
@@ -181,7 +185,7 @@ const STAR_PATH =
           )}
           {s.kind === 'end' && (
             <>
-              <span class="slide__chip slide__chip--coral">now: play time!</span>
+              <span class="slide__chip slide__chip--coral">{T.end}</span>
               {s.emoji && (
                 <span class="slide__emoji" aria-hidden="true">
                   {s.emoji}
@@ -197,19 +201,31 @@ const STAR_PATH =
   </div>
 
   <div class="deck__script" data-script-wrap hidden>
-    <span class="mono-label">teacher says</span>
+    <span class="mono-label">{T.teacherSays}</span>
     <p data-script>{slides[0].say}</p>
   </div>
 
   <div class="deck__bar">
-    <button type="button" class="btn btn--soft" data-prev disabled>← Back</button>
+    <button type="button" class="btn btn--soft" data-prev disabled>{T.back}</button>
     <div class="deck__mid">
       <span class="mono-label" data-count>1 / {slides.length}</span>
       <div class="deck__track" aria-hidden="true"><span class="deck__fill" data-fill></span></div>
     </div>
-    <button type="button" class="btn btn--soft btn--sm" data-script-toggle>show script</button>
-    <button type="button" class="btn btn--soft btn--sm" data-fullscreen>⛶ fullscreen</button>
-    <button type="button" class="btn" data-next>Next →</button>
+    <button
+      type="button"
+      class="btn btn--soft btn--sm"
+      data-script-toggle
+      data-show-label={T.showScript}
+      data-hide-label={T.hideScript}>{T.showScript}</button
+    >
+    <button
+      type="button"
+      class="btn btn--soft btn--sm"
+      data-fullscreen
+      data-fs-label={T.fs}
+      data-fs-exit-label={T.fsExit}>{T.fs}</button
+    >
+    <button type="button" class="btn" data-next>{T.next}</button>
   </div>
 </div>
 
@@ -637,6 +653,7 @@ const STAR_PATH =
     play: HTMLButtonElement;
     msg: HTMLElement;
     walls: string[];
+    str: any;
     r = 0;
     c = 0;
     dir = 0;
@@ -654,6 +671,7 @@ const STAR_PATH =
       this.play = root.querySelector('[data-play]') as HTMLButtonElement;
       this.msg = root.querySelector('[data-msg]') as HTMLElement;
       this.walls = (this.cfg.walls || []).map(([r, c]: [number, number]) => `${r},${c}`);
+      this.str = this.cfg.str || {};
       this.play.addEventListener('click', () => this.run());
       root.querySelectorAll('[data-card][data-i]').forEach((card) => {
         card.addEventListener('click', () => this.tapCard(card as HTMLElement));
@@ -773,19 +791,19 @@ const STAR_PATH =
       this.prog.querySelectorAll('[data-iter]').forEach((el) => (el.textContent = ''));
       this.running = false;
       this.play.disabled = false;
-      this.play.textContent = '▶ Watch again';
+      this.play.textContent = this.str.again || '▶ Watch again';
       if (result === 'win') {
         this.happy();
-        this.setMsg('⭐ The robot found the star!', 'good');
+        this.setMsg(this.str.win, 'good');
       } else if (result === 'bump') {
-        this.setMsg('BONK! The robot can’t walk there. That’s a bug! 🐛', 'bad');
+        this.setMsg(this.str.bump, 'bad');
         this.maybeHunt();
       } else if (this.cfg.treasure) {
-        this.setMsg('The program finished… but no star. That’s a bug! 🐛', 'bad');
+        this.setMsg(this.str.noStar, 'bad');
         this.maybeHunt();
       } else {
         this.happy();
-        this.setMsg(this.cfg.doneMsg || 'The program finished!', 'good');
+        this.setMsg(this.cfg.doneMsg || this.str.done, 'good');
       }
     }
 
@@ -793,7 +811,7 @@ const STAR_PATH =
       if (this.cfg.bug && !this.bugFixed) {
         this.hunting = true;
         this.root.classList.add('demo--hunt');
-        this.setMsg('There’s a bug! 🐛 Tap the card that is wrong.', 'bad');
+        this.setMsg(this.str.hunt, 'bad');
       }
     }
 
@@ -806,12 +824,12 @@ const STAR_PATH =
         this.hunting = false;
         this.bugFixed = true;
         this.root.classList.remove('demo--hunt');
-        this.setMsg('You fixed the bug! Press ▶ and watch it again.', 'good');
+        this.setMsg(this.str.fixed, 'good');
       } else {
         card.classList.remove('shake');
         void card.offsetWidth;
         card.classList.add('shake');
-        this.setMsg('Hmm, not that one — look again!');
+        this.setMsg(this.str.notThat);
       }
     }
   }
@@ -864,7 +882,9 @@ const STAR_PATH =
     if (scriptToggle && scriptWrap) {
       scriptToggle.addEventListener('click', () => {
         scriptWrap.hidden = !scriptWrap.hidden;
-        scriptToggle.textContent = scriptWrap.hidden ? 'show script' : 'hide script';
+        scriptToggle.textContent = scriptWrap.hidden
+          ? scriptToggle.dataset.showLabel || 'show script'
+          : scriptToggle.dataset.hideLabel || 'hide script';
       });
     }
 
@@ -877,7 +897,10 @@ const STAR_PATH =
         }
       });
       document.addEventListener('fullscreenchange', () => {
-        fsBtn.textContent = document.fullscreenElement === deckEl ? '⛶ exit' : '⛶ fullscreen';
+        fsBtn.textContent =
+          document.fullscreenElement === deckEl
+            ? fsBtn.dataset.fsExitLabel || '⛶ exit'
+            : fsBtn.dataset.fsLabel || '⛶ fullscreen';
       });
     }
   });

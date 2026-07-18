@@ -22,6 +22,16 @@ body {
 
 img, svg { max-width: 100%; display: block; }
 
+/* Lao pages: Lao-script font first (looped style, as used in Lao schools),
+   taller lines for stacked vowels/tone marks, gentler label tracking */
+html[lang='lo'] {
+  --font-display: 'Noto Sans Lao Looped', 'Plus Jakarta Sans', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Noto Sans Lao Looped', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-label: 'Noto Sans Lao Looped', 'JetBrains Mono', ui-monospace, monospace;
+}
+html[lang='lo'] body { line-height: 1.75; }
+html[lang='lo'] .mono-label { letter-spacing: 0.02em; }
+
 h1, h2, h3 {
   font-family: var(--font-display);
   font-weight: 600;

@@ -4,9 +4,17 @@
  * Kids build a move sequence — clap, stomp, jump — pick a repeat count,
  * and watch the robot dance it while the loop notation is spelled out.
  */
+import { danceUI, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const T = danceUI[locale];
 ---
 
-<div class="ldance" id="loop-dance">
+<div class="ldance" id="loop-dance" data-i18n={JSON.stringify(T.runtime)}>
   <div class="ldance__stage">
     <div class="ldance__bot" aria-hidden="true">
       <div class="dbot">
@@ -16,29 +24,29 @@
         <span class="dbot__foot dbot__foot--r"></span>
       </div>
     </div>
-    <p class="ldance__notation" aria-live="polite"><span class="mono-label">the loop</span><br /><strong class="ldance__text">repeat 3×: …</strong></p>
+    <p class="ldance__notation" aria-live="polite"><span class="mono-label">{T.theLoop}</span><br /><strong class="ldance__text">…</strong></p>
   </div>
 
   <div class="ldance__panel">
-    <div class="ldance__moves" role="group" aria-label="Dance moves">
+    <div class="ldance__moves" role="group" aria-label={T.movesAria}>
       <button type="button" class="cmd" data-move="clap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 12 3.5 8.5M7 7 5 5M12 7l1-4M17 7l2-2M17 12l3.5-3.5"/><circle cx="12" cy="15" r="5.5"/></svg>
-        <span>Clap</span>
+        <span>{T.clap}</span>
       </button>
       <button type="button" class="cmd" data-move="stomp">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="m8 8 4 4 4-4"/><path d="M4 20h16"/></svg>
-        <span>Stomp</span>
+        <span>{T.stomp}</span>
       </button>
       <button type="button" class="cmd" data-move="jump">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="m8 16 4-4 4 4"/><path d="M4 4h16"/></svg>
-        <span>Jump</span>
+        <span>{T.jump}</span>
       </button>
       <button type="button" class="ldance__count" data-count>3×</button>
     </div>
-    <div class="ldance__seq" aria-label="Your dance sequence"></div>
+    <div class="ldance__seq" aria-label={T.seqAria}></div>
     <div class="ldance__actions">
-      <button type="button" class="btn btn--coral" data-play>Dance!</button>
-      <button type="button" class="btn btn--soft btn--sm" data-clear>Clear</button>
+      <button type="button" class="btn btn--coral" data-play>{T.dance}</button>
+      <button type="button" class="btn btn--soft btn--sm" data-clear>{T.clear}</button>
     </div>
   </div>
 </div>
@@ -191,6 +199,7 @@
 <script>
   const root = document.getElementById('loop-dance');
   if (root) {
+    const S = JSON.parse(root.dataset.i18n || '{}');
     const bot = root.querySelector('.dbot');
     const seqEl = root.querySelector('.ldance__seq');
     const text = root.querySelector('.ldance__text');
@@ -202,7 +211,9 @@
     let playing = false;
 
     const notate = () => {
-      text.textContent = seq.length ? `repeat ${count}×: ${seq.join(', ')}` : `repeat ${count}×: …`;
+      const prefix = S.notation.replace('{c}', count);
+      const moves = seq.map((m) => S.moveNames[m]).join(', ');
+      text.textContent = seq.length ? `${prefix} ${moves}` : `${prefix} …`;
     };
 
     root.querySelectorAll('[data-move]').forEach((b) =>
@@ -213,8 +224,8 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'move-chip';
-        chip.textContent = move;
-        chip.title = 'Tap to remove';
+        chip.textContent = S.moveNames[move];
+        chip.title = S.remove;
         chip.addEventListener('click', () => {
           if (playing) return;
           const i = [...seqEl.children].indexOf(chip);
@@ -258,7 +269,9 @@
       playBtn.disabled = true;
       const chips = [...seqEl.querySelectorAll('.move-chip')];
       for (let round = 1; round <= count; round++) {
-        text.textContent = `repeat ${round} of ${count}: ${seq.join(', ')}`;
+        text.textContent = `${S.round.replace('{r}', round).replace('{c}', count)} ${seq
+          .map((m) => S.moveNames[m])
+          .join(', ')}`;
         for (let i = 0; i < seq.length; i++) {
           chips[i]?.classList.add('now');
           await doMove(seq[i]);
